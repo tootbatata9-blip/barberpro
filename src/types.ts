@@ -56,6 +56,9 @@ export interface Service {
   // treatment uses product), others don't (e.g. a plain haircut). Off by
   // default so this never affects services that don't use products.
   consommeStock?: boolean;
+  // Optional: the share (%) the barber earns on this specific service. When
+  // empty, the barber's normal rate applies to it.
+  commissionService?: number;
   produitsConsommes?: { produitId: string; quantite: number }[];
   // When false, this service/product's price is excluded from the
   // barber's commission calculation (e.g. drinks/coffee the barber sells

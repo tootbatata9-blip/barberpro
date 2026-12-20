@@ -479,6 +479,19 @@ const fr = {
   quantity_used_label: 'Quantité utilisée',
   select_product_placeholder: 'Choisir un produit...',
   low_stock_warning_dashboard: 'Produits en stock bas',
+  service_commission_rate: 'Part du coiffeur sur ce service (%)',
+  service_commission_rate_hint: 'Laissez vide pour utiliser le taux normal du coiffeur. Ce taux est ce que touche le coiffeur, pas la part du salon.',
+  cash_panel_title: 'Argent en caisse',
+  cash_opening: 'Solde d\'ouverture',
+  cash_in_day: 'Entrées du jour',
+  cash_out_day: 'Sorties du jour',
+  cash_closing: 'Solde en caisse',
+  cash_withdraw: 'Retirer de l\'argent',
+  cash_withdraw_amount: 'Montant à retirer',
+  cash_withdraw_note: 'Note (facultatif)',
+  cash_withdraw_cat: 'Retrait caisse',
+  cash_withdraw_confirm: 'Confirmer le retrait',
+  cash_withdraw_too_much: 'Montant supérieur au solde en caisse',
 };
 
 export default fr;

@@ -272,6 +272,15 @@ export default function Services({
                 <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{t('service_commission_label')}</span>
               </button>
               <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, marginInlineStart: 30 }}>{t('service_commission_hint')}</p>
+              {form.partCommission !== false && (
+                <div style={{ marginTop: 12, marginInlineStart: 30 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{t('service_commission_rate')}</label>
+                  <input className="input-field" type="number" min={0} max={100} placeholder="%" value={form.commissionService ?? ''}
+                    onChange={e => setForm(f => ({ ...f, commissionService: e.target.value === '' ? undefined : Math.min(100, Math.max(0, Number(e.target.value))) }))}
+                    style={{ marginTop: 6, maxWidth: 140 }} />
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t('service_commission_rate_hint')}</p>
+                </div>
+              )}
             </div>
 
             {/* Inventory consumption */}

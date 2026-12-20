@@ -38,6 +38,35 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
   const [search, setSearch] = useState('');
   const [showReceipt, setShowReceipt] = useState<Paiement | null>(null);
   const [showCashDrawer, setShowCashDrawer] = useState(false);
+  const todayStr = () => new Date().toISOString().split('T')[0];
+  const [cashDate, setCashDate] = useState(todayStr());
+  const [showWithdraw, setShowWithdraw] = useState(false);
+  const [wAmount, setWAmount] = useState('');
+  const [wNote, setWNote] = useState('');
+  const [wError, setWError] = useState('');
+
+  // Cash physically in the drawer on a given day: everything before that day
+  // (opening balance) plus that day's entries minus its exits and withdrawals.
+  const cash = useMemo(() => {
+    const cashPays = paiements.filter(p => p.methode === 'especes');
+    const net = (list: Paiement[]) => list.reduce((s, p) => s + (p.type === 'entree' ? p.montant : -p.montant), 0);
+    const day = cashPays.filter(p => p.date === cashDate);
+    const inn = day.filter(p => p.type === 'entree').reduce((s, p) => s + p.montant, 0);
+    const out = day.filter(p => p.type === 'sortie').reduce((s, p) => s + p.montant, 0);
+    const opening = net(cashPays.filter(p => p.date < cashDate));
+    return { opening, inn, out, closing: opening + inn - out };
+  }, [paiements, cashDate]);
+
+  const handleWithdraw = () => {
+    const amount = Math.round(Number(wAmount) * 100) / 100;
+    if (!(amount > 0)) return;
+    if (amount > cash.closing) { setWError(t('cash_withdraw_too_much')); return; }
+    addPaiement({
+      id: uuidv4(), montant: amount, methode: 'especes', date: cashDate,
+      description: wNote.trim() || t('cash_withdraw_cat'), type: 'sortie', categorie: t('cash_withdraw_cat'),
+    });
+    setShowWithdraw(false); setWAmount(''); setWNote(''); setWError('');
+  };
   const [form, setForm] = useState<Partial<Paiement>>({
     montant: 0, methode: 'especes', type: 'entree', categorie: CATEGORIES_ENTREE[0],
     description: '', date: new Date().toISOString().split('T')[0],
@@ -97,6 +126,45 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
           <button className="btn-gold" onClick={() => setShowModal(true)} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Plus size={16} /> {t('new_transaction')}
           </button>
+        </div>
+
+        {/* Cash in drawer, per day */}
+        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '16px 20px', marginBottom: 16 }}>
+          <div className="flex items-center justify-between" style={{ marginBottom: 12, gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <DollarSign size={18} style={{ color: 'var(--accent)' }} />
+              <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>{t('cash_panel_title')}</span>
+              <input type="date" className="input-field" value={cashDate} onChange={e => e.target.value && setCashDate(e.target.value)} style={{ height: 34, width: 160 }} />
+            </div>
+            <button className="btn-gold" onClick={() => { setShowWithdraw(v => !v); setWError(''); }}>{t('cash_withdraw')}</button>
+          </div>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+            {[
+              [t('cash_opening'), cash.opening, 'var(--text-primary)'],
+              [t('cash_in_day'), cash.inn, '#22c55e'],
+              [t('cash_out_day'), cash.out, '#ef4444'],
+              [t('cash_closing'), cash.closing, 'var(--accent)'],
+            ].map(([label, val, color]) => (
+              <div key={label as string} style={{ background: 'var(--bg-input)', borderRadius: 10, padding: '10px 14px' }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{label}</div>
+                <div style={{ fontSize: 20, fontWeight: 900, color: color as string, marginTop: 2 }}>{formatMoney(val as number, settings.devise)}</div>
+              </div>
+            ))}
+          </div>
+          {showWithdraw && (
+            <div style={{ marginTop: 14, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700 }}>{t('cash_withdraw_amount')}</label>
+                <input className="input-field" type="number" min={0} value={wAmount} onChange={e => { setWAmount(e.target.value); setWError(''); }} style={{ display: 'block', marginTop: 4, width: 160 }} />
+              </div>
+              <div style={{ flex: 1, minWidth: 180 }}>
+                <label style={{ fontSize: 12, fontWeight: 700 }}>{t('cash_withdraw_note')}</label>
+                <input className="input-field" value={wNote} onChange={e => setWNote(e.target.value)} style={{ display: 'block', marginTop: 4, width: '100%' }} />
+              </div>
+              <button className="btn-gold" onClick={handleWithdraw}>{t('cash_withdraw_confirm')}</button>
+              {wError && <span style={{ color: '#ef4444', fontSize: 12, width: '100%' }}>{wError}</span>}
+            </div>
+          )}
         </div>
 
         {/* KPI */}

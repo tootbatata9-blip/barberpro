@@ -481,6 +481,19 @@ const ar: Record<TranslationKeys, string> = {
   quantity_used_label: 'الكمية المستعملة',
   select_product_placeholder: 'اختر منتج...',
   low_stock_warning_dashboard: 'منتجات المخزون قليلة',
+  service_commission_rate: 'نسبة الحلاق من هذه الخدمة (%)',
+  service_commission_rate_hint: 'اتركها فارغة ليُحسب بنسبة الحلاق العادية. هذه النسبة هي ما يأخذه الحلاق وليس المحل.',
+  cash_panel_title: 'المال في الخزنة',
+  cash_opening: 'رصيد بداية اليوم',
+  cash_in_day: 'مداخيل اليوم',
+  cash_out_day: 'مصاريف اليوم',
+  cash_closing: 'الموجود في الخزنة',
+  cash_withdraw: 'أخذ نقود',
+  cash_withdraw_amount: 'المبلغ المراد أخذه',
+  cash_withdraw_note: 'ملاحظة (اختياري)',
+  cash_withdraw_cat: 'سحب من الخزنة',
+  cash_withdraw_confirm: 'تأكيد السحب',
+  cash_withdraw_too_much: 'المبلغ أكبر من الموجود في الخزنة',
 };
 
 export default ar;
