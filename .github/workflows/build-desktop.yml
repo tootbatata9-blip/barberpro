@@ -20,7 +20,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build web app and Windows x64 packages
-        run: npx vite build && npx electron-builder --win portable dir --x64 --publish never
+        run: npx vite build && npx electron-builder --win nsis portable dir --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
