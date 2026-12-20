@@ -56,6 +56,9 @@ export interface Service {
   // treatment uses product), others don't (e.g. a plain haircut). Off by
   // default so this never affects services that don't use products.
   consommeStock?: boolean;
+  // Optional commission rate (%) specific to this service. Only used when
+  // the salon's commission mode is 'service'; otherwise the barber's rate applies.
+  commissionService?: number;
   produitsConsommes?: { produitId: string; quantite: number }[];
   // When false, this service/product's price is excluded from the
   // barber's commission calculation (e.g. drinks/coffee the barber sells
@@ -170,6 +173,9 @@ export interface SalonSettings {
   // this salon's data in the optional remote-tracking dashboard. Never
   // used for anything local — the app works identically with or without it.
   salonId?: string;
+  // Which rate decides the barber's cut: the barber's own rate (default)
+  // or the rate set on each service.
+  commissionMode?: 'barber' | 'service';
   // Electronic cash drawer, opened automatically on "Collect". Connects
   // either through a network receipt printer (raw ESC/POS over TCP, the
   // usual setup) or a serial/USB COM port.

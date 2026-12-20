@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { useI18n } from '../i18n';
 import { formatMoney } from '../utils/currency';
 import { BarberPeriodReceiptModal, AdvanceReceiptModal } from './Receipt';
-import { commissionableTotal } from '../utils/commission';
+import { commissionAmount } from '../utils/commission';
 
 interface Props {
   coiffeurs: Coiffeur[];
@@ -89,10 +89,9 @@ export default function Barbers({ coiffeurs, rendezVous, clients = [], services 
 
   // Amount the barber actually takes home for a given day (defaults to today)
   const getCoiffeurTodayTake = (coiffeur: Coiffeur, date: string = todayStr()) => {
-    const commissionable = rendezVous
+    return Math.round(rendezVous
       .filter(r => r.coiffeurId === coiffeur.id && r.statut === 'termine' && r.paye && r.date === date)
-      .reduce((s, r) => s + commissionableTotal(r, services), 0);
-    return Math.round(commissionable * (coiffeur.commission / 100));
+      .reduce((s, r) => s + commissionAmount(r, services, coiffeur, settings.commissionMode), 0));
   };
 
   // Full history of the barber's earnings grouped by date (most recent first)
@@ -102,11 +101,11 @@ export default function Barbers({ coiffeurs, rendezVous, clients = [], services 
     const byDateCommissionable: Record<string, number> = {};
     rdvs.forEach(r => {
       byDate[r.date] = (byDate[r.date] || 0) + r.prixTotal;
-      byDateCommissionable[r.date] = (byDateCommissionable[r.date] || 0) + commissionableTotal(r, services);
+      byDateCommissionable[r.date] = (byDateCommissionable[r.date] || 0) + commissionAmount(r, services, coiffeur, settings.commissionMode);
     });
     return Object.entries(byDate)
       .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([date, total]) => ({ date, total, part: Math.round((byDateCommissionable[date] || 0) * (coiffeur.commission / 100)) }));
+      .map(([date, total]) => ({ date, total, part: Math.round(byDateCommissionable[date] || 0) }));
   };
 
   // Monday -> Sunday range containing the given date
@@ -150,7 +149,7 @@ export default function Barbers({ coiffeurs, rendezVous, clients = [], services 
   const getPendingRdvs = (coiffeur: Coiffeur) =>
     rendezVous.filter(r => r.coiffeurId === coiffeur.id && r.statut === 'termine' && r.paye && !r.coiffeurPaye);
   const getPendingCommissionTotal = (coiffeur: Coiffeur) =>
-    Math.round(getPendingRdvs(coiffeur).reduce((s, r) => s + commissionableTotal(r, services) * (coiffeur.commission / 100), 0) * 100) / 100;
+    Math.round(getPendingRdvs(coiffeur).reduce((s, r) => s + commissionAmount(r, services, coiffeur, settings.commissionMode), 0) * 100) / 100;
 
   // Advances given but not yet deducted from a commission settlement
   const getOutstandingAdvances = (coiffeur: Coiffeur) =>

@@ -10,6 +10,7 @@ interface Props {
   services: Service[];
   serviceCategories: ServiceCategorie[];
   settings: SalonSettings;
+  updateSettings: (s: SalonSettings) => void;
   produits?: Produit[];
   addService: (s: Service) => void;
   updateService: (s: Service) => void;
@@ -27,7 +28,7 @@ const defaultForm = (firstCatId: string): Partial<Service> => ({
 });
 
 export default function Services({
-  services, serviceCategories, settings, produits = [],
+  services, serviceCategories, settings, updateSettings, produits = [],
   addService, updateService, deleteService,
   addServiceCategory, updateServiceCategory, deleteServiceCategory,
 }: Props) {
@@ -81,6 +82,22 @@ export default function Services({
     <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {/* Header */}
       <div style={{ padding: '24px 28px', borderBottom: '1px solid var(--border-color)', flexShrink: 0 }}>
+        <div style={{ marginBottom: 16, padding: 14, borderRadius: 12, background: 'var(--bg-input)', border: '1px solid var(--border-color)' }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>{t('commission_mode_title')}</div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {(['barber', 'service'] as const).map(m => {
+              const on = (settings.commissionMode ?? 'barber') === m;
+              return (
+                <button key={m} type="button" onClick={() => updateSettings({ ...settings, commissionMode: m })}
+                  style={{ flex: 1, padding: '10px 12px', borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: 13,
+                    border: `2px solid ${on ? 'var(--accent)' : 'var(--border-color)'}`, background: on ? 'var(--accent)' : 'transparent', color: on ? '#fff' : 'var(--text-primary)' }}>
+                  {t(m === 'barber' ? 'commission_mode_barber' : 'commission_mode_service')}
+                </button>
+              );
+            })}
+          </div>
+          <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8 }}>{t('commission_mode_hint')}</p>
+        </div>
         <div className="flex items-center justify-between" style={{ marginBottom: 16 }}>
           <div>
             <h1 className="page-title">{t('services_title')}</h1>
@@ -272,6 +289,15 @@ export default function Services({
                 <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{t('service_commission_label')}</span>
               </button>
               <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, marginInlineStart: 30 }}>{t('service_commission_hint')}</p>
+              {form.partCommission !== false && (
+                <div style={{ marginTop: 12, marginInlineStart: 30 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{t('service_commission_rate')}</label>
+                  <input className="input-field" type="number" min={0} max={100} placeholder="%" value={form.commissionService ?? ''}
+                    onChange={e => setForm(f => ({ ...f, commissionService: e.target.value === '' ? undefined : Math.min(100, Math.max(0, Number(e.target.value))) }))}
+                    style={{ marginTop: 6, maxWidth: 140 }} />
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t('service_commission_rate_hint')}</p>
+                </div>
+              )}
             </div>
 
             {/* Inventory consumption */}
