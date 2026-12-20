@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { Client, Service, Coiffeur, RendezVous, Paiement, SalonSettings, AppPage, ServiceCategorie, AppUser, Avance, Produit } from '../types';
-import { pushStatsDelta, pushLiveSnapshot, listenAppointmentRequests, deleteAppointmentRequest, type AppointmentRequest } from '../lib/firebase';
+import { pushStatsDelta, pushLiveSnapshot, listenAppointmentRequests, deleteAppointmentRequest, listenCommands, deleteCommand, type AppointmentRequest } from '../lib/firebase';
 import {
   initialClients,
   initialServices,
@@ -445,6 +445,55 @@ export function useStore() {
     };
 
     const unsubscribe = listenAppointmentRequests(salonId, handleRequest);
+    return () => unsubscribe?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbReady, settings.salonId]);
+
+  // Commands sent from the phone dashboard (one way: phone -> desktop).
+  // Each command becomes a normal local record, then is removed from the
+  // cloud queue. The command id doubles as the record id so a command that
+  // gets delivered twice can never create a duplicate.
+  const categoriesRef = useRef(serviceCategories);
+  categoriesRef.current = serviceCategories;
+  useEffect(() => {
+    if (!dbReady) return;
+    const salonId = settings.salonId;
+    if (!salonId) return;
+    const day = { debut: '09:00', fin: '19:00', actif: true };
+    const unsubscribe = listenCommands(salonId, cmd => {
+      const p = cmd.payload;
+      const id = `cmd-${cmd.commandId}`;
+      if (cmd.type === 'addCoiffeur') {
+        const coiffeur: Coiffeur = {
+          id,
+          nom: String(p.nom || '').slice(0, 80),
+          prenom: String(p.prenom || '').slice(0, 80),
+          telephone: String(p.telephone || '').slice(0, 30),
+          specialites: [],
+          horaires: {
+            lundi: day, mardi: day, mercredi: day, jeudi: day, vendredi: day,
+            samedi: day, dimanche: { ...day, actif: false },
+          },
+          actif: true,
+          commission: Math.min(100, Math.max(0, Number(p.commission) || 0)),
+          totalRevenu: 0,
+        };
+        setCoiffeurs(prev => (prev.some(c => c.id === id) ? prev : [...prev, coiffeur]));
+      } else if (cmd.type === 'addService') {
+        const service: Service = {
+          id,
+          nom: String(p.nom || '').slice(0, 120),
+          description: String(p.description || '').slice(0, 300),
+          prix: Math.max(0, Number(p.prix) || 0),
+          duree: Math.max(5, Number(p.duree) || 30),
+          categorie: categoriesRef.current[0]?.id ?? '',
+          couleur: '#d4a843',
+          actif: true,
+        };
+        setServices(prev => (prev.some(s => s.id === id) ? prev : [...prev, service]));
+      }
+      deleteCommand(salonId, cmd.commandId);
+    });
     return () => unsubscribe?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbReady, settings.salonId]);

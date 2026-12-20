@@ -246,3 +246,52 @@ export function deleteAppointmentRequest(salonId: string, requestId: string) {
     }
   })();
 }
+
+// --- Remote commands (phone -> desktop, one way) --------------------------
+// The phone dashboard only ever *sends* small commands (e.g. "add barber").
+// The desktop stays the single source of truth: it applies each command to
+// its own local database and then deletes it from the cloud queue.
+export interface RemoteCommand {
+  commandId: string;
+  type: string;
+  payload: Record<string, any>;
+}
+
+export function listenCommands(
+  salonId: string,
+  onCommand: (cmd: RemoteCommand) => void
+): Unsubscribe | null {
+  if (!salonId) return null;
+  let unsub: Unsubscribe | null = null;
+  (async () => {
+    try {
+      await ensureSignedIn();
+      const { db } = getInstances();
+      unsub = onSnapshot(
+        collection(db, 'salons', salonId, 'commands'),
+        snap => {
+          snap.docChanges().forEach(change => {
+            if (change.type !== 'added') return;
+            const data = change.doc.data() as { type?: string; payload?: Record<string, any> };
+            onCommand({ commandId: change.doc.id, type: data.type || '', payload: data.payload || {} });
+          });
+        },
+        err => console.warn('Commands listener error:', err)
+      );
+    } catch (err) {
+      console.warn('Could not start commands listener:', err);
+    }
+  })();
+  return () => unsub?.();
+}
+
+export function deleteCommand(salonId: string, commandId: string) {
+  (async () => {
+    try {
+      const { db } = getInstances();
+      await deleteDoc(doc(db, 'salons', salonId, 'commands', commandId));
+    } catch (err) {
+      console.warn('Could not clear processed command:', err);
+    }
+  })();
+}
