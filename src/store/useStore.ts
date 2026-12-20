@@ -351,7 +351,7 @@ export function useStore() {
           };
         });
       const payments = paiements
-        .filter(p => p.date >= payFrom)
+        .filter(p => p.date >= payFrom && p.type !== 'retrait')
         .slice(-1000)
         .map(p => ({
           date: p.date,

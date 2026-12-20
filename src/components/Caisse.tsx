@@ -53,8 +53,9 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
     const day = cashPays.filter(p => p.date === cashDate);
     const inn = day.filter(p => p.type === 'entree').reduce((s, p) => s + p.montant, 0);
     const out = day.filter(p => p.type === 'sortie').reduce((s, p) => s + p.montant, 0);
+    const taken = day.filter(p => p.type === 'retrait').reduce((s, p) => s + p.montant, 0);
     const opening = net(cashPays.filter(p => p.date < cashDate));
-    return { opening, inn, out, closing: opening + inn - out };
+    return { opening, inn, out, taken, closing: opening + inn - out - taken };
   }, [paiements, cashDate]);
 
   const handleWithdraw = () => {
@@ -63,7 +64,7 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
     if (amount > cash.closing) { setWError(t('cash_withdraw_too_much')); return; }
     addPaiement({
       id: uuidv4(), montant: amount, methode: 'especes', date: cashDate,
-      description: wNote.trim() || t('cash_withdraw_cat'), type: 'sortie', categorie: t('cash_withdraw_cat'),
+      description: wNote.trim() || t('cash_withdraw_cat'), type: 'retrait', categorie: t('cash_withdraw_cat'),
     });
     setShowWithdraw(false); setWAmount(''); setWNote(''); setWError('');
   };
@@ -136,13 +137,18 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
               <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>{t('cash_panel_title')}</span>
               <input type="date" className="input-field" value={cashDate} onChange={e => e.target.value && setCashDate(e.target.value)} style={{ height: 34, width: 160 }} />
             </div>
-            <button className="btn-gold" onClick={() => { setShowWithdraw(v => !v); setWError(''); }}>{t('cash_withdraw')}</button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn-outline" disabled={cash.closing <= 0}
+                onClick={() => { setShowWithdraw(true); setWAmount(String(Math.round(cash.closing * 100) / 100)); setWError(''); }}>{t('cash_withdraw_all')}</button>
+              <button className="btn-gold" onClick={() => { setShowWithdraw(v => !v); setWError(''); }}>{t('cash_withdraw')}</button>
+            </div>
           </div>
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
             {[
               [t('cash_opening'), cash.opening, 'var(--text-primary)'],
               [t('cash_in_day'), cash.inn, '#22c55e'],
               [t('cash_out_day'), cash.out, '#ef4444'],
+              [t('cash_taken_day'), cash.taken, '#f59e0b'],
               [t('cash_closing'), cash.closing, 'var(--accent)'],
             ].map(([label, val, color]) => (
               <div key={label as string} style={{ background: 'var(--bg-input)', borderRadius: 10, padding: '10px 14px' }}>
@@ -258,7 +264,7 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
                   <td style={{ padding: '12px 16px', fontSize: 12, color: 'var(--text-nav)' }}>{METHODE_LABELS[p.methode]}</td>
                   <td style={{ padding: '12px 16px' }}>
                     <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: p.type === 'entree' ? '#22c55e20' : '#ef444420', color: p.type === 'entree' ? '#22c55e' : '#ef4444', border: `1px solid ${p.type === 'entree' ? '#22c55e40' : '#ef444440'}` }}>
-                      {p.type === 'entree' ? `↑ ${t('entry_type')}` : `↓ ${t('exit_type')}`}
+                      {p.type === 'entree' ? `↑ ${t('entry_type')}` : p.type === 'retrait' ? `↓ ${t('cash_withdraw_cat')}` : `↓ ${t('exit_type')}`}
                     </span>
                   </td>
                   <td style={{ padding: '12px 16px' }}>

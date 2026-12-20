@@ -129,7 +129,9 @@ export interface Paiement {
   methode: 'especes' | 'virement' | 'cheque';
   date: string;
   description: string;
-  type: 'entree' | 'sortie';
+  // 'retrait' = cash taken out of the drawer by the owner. It lowers the cash
+  // in the drawer but is NOT an expense, so reports and totals ignore it.
+  type: 'entree' | 'sortie' | 'retrait';
   categorie: string;
 }
 
