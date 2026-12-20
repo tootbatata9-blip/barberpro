@@ -481,23 +481,6 @@ const ar: Record<TranslationKeys, string> = {
   quantity_used_label: 'الكمية المستعملة',
   select_product_placeholder: 'اختر منتج...',
   low_stock_warning_dashboard: 'منتجات المخزون قليلة',
-  commission_mode_title: 'أساس حساب العمولة',
-  commission_mode_barber: 'نسبة الحلاق',
-  commission_mode_service: 'نسبة الخدمة',
-  commission_mode_hint: 'اختر أي نسبة تُستعمل في الحساب. الخدمة التي ليس لها نسبة خاصة تستعمل نسبة الحلاق.',
-  service_commission_rate: 'نسبة عمولة هذه الخدمة (%)',
-  service_commission_rate_hint: 'تُستعمل فقط إذا كان أساس الحساب هو نسبة الخدمة.',
-  cash_panel_title: 'المال في الخزنة',
-  cash_opening: 'رصيد بداية اليوم',
-  cash_in_day: 'مداخيل اليوم',
-  cash_out_day: 'مصاريف اليوم',
-  cash_closing: 'الموجود في الخزنة',
-  cash_withdraw: 'أخذ نقود',
-  cash_withdraw_amount: 'المبلغ المراد أخذه',
-  cash_withdraw_note: 'ملاحظة (اختياري)',
-  cash_withdraw_cat: 'سحب من الخزنة',
-  cash_withdraw_confirm: 'تأكيد السحب',
-  cash_withdraw_too_much: 'المبلغ أكبر من الموجود في الخزنة',
 };
 
 export default ar;

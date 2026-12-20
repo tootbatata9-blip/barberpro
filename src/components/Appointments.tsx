@@ -8,7 +8,7 @@ import { useI18n } from '../i18n';
 import { formatMoney } from '../utils/currency';
 import { ReceiptModal } from './Receipt';
 import CashDrawer from './CashDrawer';
-import { commissionAmount } from '../utils/commission';
+import { commissionableTotal } from '../utils/commission';
 import { openCashDrawerHardware } from '../utils/cashDrawer';
 
 interface Props {
@@ -113,8 +113,8 @@ export default function Appointments({ clients, services, coiffeurs, rendezVous,
     };
     addPaiement(paiement);
     const coiffeur = coiffeurs.find((c: Coiffeur) => c.id === rdv.coiffeurId);
-    if (coiffeur && (coiffeur.commission > 0 || settings.commissionMode === 'service')) {
-      const partCoiffeur = commissionAmount(rdv, services, coiffeur, settings.commissionMode);
+    if (coiffeur && coiffeur.commission > 0) {
+      const partCoiffeur = Math.round(commissionableTotal(rdv, services) * (coiffeur.commission / 100) * 100) / 100;
       if (partCoiffeur > 0) {
         addPaiement({
           id: uuidv4(),

@@ -201,7 +201,6 @@ export default function App() {
               services={store.services}
               serviceCategories={store.serviceCategories}
               settings={store.settings}
-              updateSettings={store.updateSettings}
               produits={store.produits}
               addService={store.addService}
               updateService={store.updateService}

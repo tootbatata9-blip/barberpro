@@ -4,7 +4,7 @@ import { X, Printer, User, Scissors } from 'lucide-react';
 import { Avance, Client, Coiffeur, Paiement, RendezVous, SalonSettings, Service } from '../types';
 import { useI18n } from '../i18n';
 import { formatMoney } from '../utils/currency';
-import { commissionableTotal, commissionAmount } from '../utils/commission';
+import { commissionableTotal } from '../utils/commission';
 import fr from '../i18n/fr';
 
 const tInvoice = (key: keyof typeof fr) => fr[key] ?? key;
@@ -27,13 +27,7 @@ export function ReceiptModal({ settings, paiement, rdv, client, coiffeur, rdvSer
   const [mode, setMode] = useState<ReceiptMode>('client');
 
   const partCoiffeur = coiffeur
-    ? (rdv
-        ? commissionAmount(rdv, rdvServices, coiffeur, settings.commissionMode)
-        : Math.round(paiement.montant * (coiffeur.commission / 100) * 100) / 100)
-    : 0;
-  const commissionBase = rdv ? commissionableTotal(rdv, rdvServices) : paiement.montant;
-  const effectivePercent = coiffeur
-    ? (settings.commissionMode === 'service' && commissionBase > 0 ? Math.round(partCoiffeur / commissionBase * 1000) / 10 : coiffeur.commission)
+    ? Math.round((rdv ? commissionableTotal(rdv, rdvServices) : paiement.montant) * (coiffeur.commission / 100) * 100) / 100
     : 0;
 
   const dateLabel = new Date(paiement.date + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -49,7 +43,7 @@ export function ReceiptModal({ settings, paiement, rdv, client, coiffeur, rdvSer
       coiffeurName={coiffeur ? `${coiffeur.prenom} ${coiffeur.nom}` : ''}
       services={rdvServices}
       totalAmount={paiement.montant}
-      commissionPercent={effectivePercent}
+      commissionPercent={coiffeur?.commission ?? 0}
       partCoiffeur={partCoiffeur}
       t={tInvoice}
     />
@@ -137,7 +131,7 @@ export function BarberPeriodReceiptModal({ settings, coiffeur, periodLabel, titl
       })
       .filter(Boolean)
       .join(', ');
-    const part = commissionAmount(r, services, coiffeur, settings.commissionMode);
+    const part = Math.round(commissionableTotal(r, services) * (coiffeur.commission / 100) * 100) / 100;
     return {
       id: r.id,
       date: r.date,

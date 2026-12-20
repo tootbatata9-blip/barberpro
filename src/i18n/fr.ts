@@ -479,23 +479,6 @@ const fr = {
   quantity_used_label: 'Quantité utilisée',
   select_product_placeholder: 'Choisir un produit...',
   low_stock_warning_dashboard: 'Produits en stock bas',
-  commission_mode_title: 'Base de calcul de la commission',
-  commission_mode_barber: 'Taux du coiffeur',
-  commission_mode_service: 'Taux du service',
-  commission_mode_hint: 'Choisissez quel taux sert au calcul. Un service sans taux propre utilise celui du coiffeur.',
-  service_commission_rate: 'Taux de commission de ce service (%)',
-  service_commission_rate_hint: 'Utilisé seulement si la base de calcul est le taux du service.',
-  cash_panel_title: 'Argent en caisse',
-  cash_opening: 'Solde d\'ouverture',
-  cash_in_day: 'Entrées du jour',
-  cash_out_day: 'Sorties du jour',
-  cash_closing: 'Solde en caisse',
-  cash_withdraw: 'Retirer de l\'argent',
-  cash_withdraw_amount: 'Montant à retirer',
-  cash_withdraw_note: 'Note (facultatif)',
-  cash_withdraw_cat: 'Retrait caisse',
-  cash_withdraw_confirm: 'Confirmer le retrait',
-  cash_withdraw_too_much: 'Montant supérieur au solde en caisse',
 };
 
 export default fr;
