@@ -1,0 +1,41 @@
+name: Build Windows (Winlator test)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web app and Windows x64 packages
+        run: npx vite build && npx electron-builder --win portable dir --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Zip the unpacked folder (best for Winlator)
+        shell: pwsh
+        run: Compress-Archive -Path release/win-unpacked/* -DestinationPath BarberPro-win-unpacked.zip
+
+      - name: Upload unpacked zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: BarberPro-win-unpacked
+          path: BarberPro-win-unpacked.zip
+
+      - name: Upload portable exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: BarberPro-win-portable
+          path: release/*.exe

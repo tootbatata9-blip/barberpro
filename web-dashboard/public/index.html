@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BarberPro">
+<title>BarberPro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✂%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0c0e12;--surface:#151922;--surface2:#1c2230;--border:#272d3a;--text:#eef0f4;--muted:#8d96a7;--gold:#d4a843;--gold-soft:rgba(212,168,67,.14);--green:#34d399;--red:#f87171;--blue:#60a5fa;--amber:#fbbf24;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:var(--text)}
+[hidden]{display:none!important}
+bdi{unicode-bidi:isolate}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:32px 26px;text-align:center}
+.logo{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:var(--gold-soft);display:grid;place-items:center;font-size:30px;color:var(--gold)}
+.login h1{margin:0 0 4px;font-size:22px}
+.login p{margin:0 0 22px;color:var(--muted);font-size:14px}
+.field{display:block;text-align:start;margin-bottom:14px}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.input{width:100%;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg);padding:0 14px;outline:none;transition:border-color .2s}
+.input:focus{border-color:var(--gold)}
+.btn{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1a1408;font-weight:700;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--surface2);color:var(--text)}
+.error{color:var(--red);font-size:13px;margin:0 0 12px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--sat) + 12px) 16px 12px;background:rgba(12,14,18,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.brand{min-width:0}
+.brand b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+body.offline .dot{background:var(--amber);box-shadow:0 0 0 3px rgba(251,191,36,.18)}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;flex:none}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(104px + var(--sab))}
+#view.enter{animation:rise .32s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.stat b{font-size:20px;display:block}
+.stat.hero{grid-column:1/-1;background:linear-gradient(135deg,rgba(212,168,67,.18),rgba(212,168,67,.04));border-color:rgba(212,168,67,.35)}
+.stat.hero b{font-size:30px}
+.pos{color:var(--green)}.neg{color:var(--red)}.gold{color:var(--gold)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px}
+.sec-head h3{margin:0;font-size:15px}
+.link{color:var(--gold);font-size:13px}
+.list{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row-main{flex:1;min-width:0}
+.row-title{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-sub{color:var(--muted);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-side{text-align:end;flex:none}
+.amount{font-weight:700;color:var(--gold)}
+.tag{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:var(--surface2);color:var(--muted);font-size:11px}
+.time{flex:none;width:58px;text-align:center;padding:8px 0;border-radius:12px;background:var(--surface2)}
+.time b{display:block;font-size:15px}
+.time small{color:var(--muted);font-size:11px}
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:13.5px;color:var(--muted);transition:all .2s}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+.day-head{margin:18px 4px 8px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.status{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.status.amber{background:rgba(251,191,36,.14);color:var(--amber)}
+.status.blue{background:rgba(96,165,250,.14);color:var(--blue)}
+.status.gold{background:var(--gold-soft);color:var(--gold)}
+.status.green{background:rgba(52,211,153,.14);color:var(--green)}
+.status.red{background:rgba(248,113,113,.14);color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;font-size:14px}
+.empty .big{font-size:34px;margin-bottom:8px}
+.banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:var(--amber);font-size:13px;margin-bottom:12px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bar{width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--gold),rgba(212,168,67,.45));transition:height .5s ease}
+.bar-col span{font-size:10px;color:var(--muted);margin-top:6px;height:14px}
+.meter{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.meter+.kv{margin-top:14px}
+.skel{height:92px;border-radius:18px;margin-bottom:10px;background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shine 1.3s infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:30;background:rgba(21,25,34,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);padding-bottom:var(--sab)}
+.tabbar-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;color:var(--muted);font-size:11.5px;transition:color .2s}
+.tab svg{width:23px;height:23px;transition:transform .2s}
+.tab.on{color:var(--gold)}
+.tab.on svg{transform:translateY(-2px)}
+.fab{position:fixed;inset-inline-end:18px;bottom:calc(86px + var(--sab));z-index:25;height:54px;padding:0 20px;border-radius:99px;background:var(--gold);color:#1a1408;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(212,168,67,.35);transition:transform .15s}
+.fab:active{transform:scale(.96)}
+.backdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:50;max-height:93vh;overflow-y:auto;background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border);padding:10px 18px calc(24px + var(--sab));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);max-width:640px;margin:0 auto}
+.sheet.on{transform:none}
+.grip{width:42px;height:4px;border-radius:9px;background:var(--border);margin:0 auto 12px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet-head h2{margin:0;font-size:18px}
+.check{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;margin-bottom:8px;background:var(--bg);cursor:pointer;transition:border-color .2s}
+.check:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.check input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+.check .nm{flex:1;font-size:14.5px}
+.check small{color:var(--muted);font-size:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;background:var(--gold-soft);border:1px solid rgba(212,168,67,.3);margin:6px 0 14px;cursor:pointer}
+.switch input{width:46px;height:26px;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--border);position:relative;transition:background .2s;flex:none}
+.switch input::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.switch input:checked{background:var(--gold)}
+.switch input:checked::after{inset-inline-start:23px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{padding:11px 0;border-radius:11px;border:1px solid var(--border);background:var(--bg);font-size:13.5px;font-weight:600}
+.slot.on{background:var(--gold);border-color:var(--gold);color:#1a1408}
+.slot:disabled{opacity:.28;text-decoration:line-through}
+.hint{color:var(--muted);font-size:13px;text-align:center;padding:12px 0}
+.urgent-result{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--border)}
+.urgent-result strong{font-size:26px;color:var(--gold)}
+.urgent-result span{color:var(--muted)}
+.toasts{position:fixed;inset-inline:0;top:calc(var(--sat) + 70px);z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px 16px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:rise .3s ease both;max-width:420px}
+.toast.ok{border-color:rgba(52,211,153,.5)}
+.toast.bad{border-color:rgba(248,113,113,.5)}
+.boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--muted);font-size:14px}
+.boot .logo{margin:0;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.94)}}
+.pill{display:none;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:rgba(251,191,36,.14);color:var(--amber);font-size:11px}
+body.offline .pill{display:inline-block}
+</style>
+</head>
+<body>
+
+<div id="boot" class="boot"><div class="logo">✂</div><div id="boot-text">جارٍ التحميل…</div></div>
+
+<div id="login" class="center" hidden>
+  <form class="login" id="login-form" novalidate>
+    <div class="logo">✂</div>
+    <h1>BarberPro</h1>
+    <p>متابعة الصالون مباشرة من الهاتف</p>
+    <label class="field"><span>البريد الإلكتروني</span><input class="input" id="email" type="email" autocomplete="username" inputmode="email" dir="ltr"></label>
+    <label class="field"><span>كلمة المرور</span><input class="input" id="password" type="password" autocomplete="current-password" dir="ltr"></label>
+    <p class="error" id="login-error" hidden></p>
+    <button class="btn" id="login-btn" type="submit">تسجيل الدخول</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <b id="salon-name">BarberPro</b>
+      <small><span class="dot"></span><span id="sync-text">جارٍ التحميل</span><span class="pill">بدون اتصال</span></small>
+    </div>
+    <button class="icon-btn" id="logout-btn" aria-label="تسجيل الخروج">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </button>
+  </header>
+  <main><div id="view" class="enter"></div></main>
+  <button class="fab" id="fab" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    إضافة موعد
+  </button>
+  <nav class="tabbar"><div class="tabbar-in">
+    <button class="tab on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>الرئيسية</button>
+    <button class="tab" data-go="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>المبيعات</button>
+    <button class="tab" data-go="appts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>المواعيد</button>
+    <button class="tab" data-go="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>التقارير</button>
+  </div></nav>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="إضافة موعد">
+  <div class="grip"></div>
+  <div class="sheet-head"><h2>إضافة موعد</h2><button class="icon-btn" id="sheet-close" aria-label="إغلاق">✕</button></div>
+  <div id="sheet-body"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+setTimeout(function () {
+  var b = document.getElementById("boot");
+  if (b && !b.hidden) document.getElementById("boot-text").innerHTML = "تعذر تحميل الموقع.<br>تأكد من الاتصال بالإنترنت، وافتح الرابط من المتصفح مباشرة (وليس من معاينة الملفات).";
+}, 7000);
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.2.0/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, collection, onSnapshot, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA9QoRRpENCy-JJADMJNXkFnuG6CGVSuz8",
+  authDomain: "barberpro-tracking.firebaseapp.com",
+  projectId: "barberpro-tracking",
+  storageBucket: "barberpro-tracking.firebasestorage.app",
+  messagingSenderId: "598208417215",
+  appId: "1:598208417215:web:d8f3667407f96e8140650a",
+  measurementId: "G-R4RGDDXLFM"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let db;
+try {
+  db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+} catch (e) {
+  db = initializeFirestore(app, {});
+}
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoDay = d => d.toISOString().split('T')[0];
+const today = () => isoDay(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return isoDay(d); };
+const weekday = s => new Date(s + 'T00:00:00Z').getUTCDay();
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fromMin = n => `${String(Math.floor(n / 60) % 24).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+const addMin = (t, n) => fromMin(toMin(t) + n);
+const DAY_KEYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const STATUS = { attente: ['بانتظار التأكيد', 'amber'], confirme: ['مؤكد', 'blue'], en_cours: ['جارٍ', 'gold'], termine: ['منتهٍ', 'green'], annule: ['ملغى', 'red'], absent: ['غائب', 'red'] };
+const METHOD = { especes: 'نقدًا', virement: 'تحويل', cheque: 'شيك' };
+const PERIOD_LABEL = { 1: 'اليوم', 7: '7 أيام', 30: '30 يومًا' };
+
+const state = { salonId: null, snap: null, updatedAt: null, loaded: false, requests: [], tab: 'home', salesPeriod: 1, salesBarber: 'all', apptView: 'upcoming', reportPeriod: 7 };
+let unsubs = [];
+let knownPaid = null;
+let knownIds = null;
+let form = null;
+
+const dayLabel = s => {
+  const t = today();
+  if (s === t) return 'اليوم';
+  if (s === addDays(t, 1)) return 'غدًا';
+  if (s === addDays(t, -1)) return 'أمس';
+  return new Date(s + 'T00:00:00Z').toLocaleDateString('ar-DZ-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+};
+const money = n => `<bdi>${Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })}</bdi> ${esc(state.snap?.devise || '')}`;
+const periodStart = p => addDays(today(), -(p - 1));
+const rdvs = () => state.snap?.rendezVous || [];
+const pays = () => state.snap?.paiements || [];
+const paidSales = () => rdvs().filter(r => r.paid && r.status !== 'annule').sort((a, b) => `${b.date}${b.start}`.localeCompare(`${a.date}${a.start}`));
+const sumPays = (type, from, to) => pays().filter(p => p.type === type && p.date >= from && p.date <= to).reduce((s, p) => s + p.amount, 0);
+const serviceText = r => (r.services || []).join('، ') || 'خدمة';
+const groupByDay = (items, desc) => {
+  const map = new Map();
+  items.forEach(i => { if (!map.has(i.date)) map.set(i.date, []); map.get(i.date).push(i); });
+  return [...map.entries()].sort((a, b) => desc ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0]));
+};
+const durationOf = ids => {
+  const list = state.snap?.services || [];
+  return ids.reduce((s, id) => s + (list.find(x => x.id === id)?.duree || 0), 0) || 30;
+};
+const ago = d => {
+  const sec = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+  if (sec < 60) return 'الآن';
+  if (sec < 3600) return `منذ ${Math.floor(sec / 60)} دقيقة`;
+  if (sec < 86400) return `منذ ${Math.floor(sec / 3600)} ساعة`;
+  return `منذ ${Math.floor(sec / 86400)} يومًا`;
+};
+
+function toast(msg, kind = '') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 4200);
+}
+
+const saleRow = r => `<div class="row"><div class="row-main"><div class="row-title">${esc(serviceText(r))}</div><div class="row-sub">${esc(r.barber)} · <bdi>${esc(r.start)}</bdi> · ${esc(r.client)}</div></div><div class="row-side"><div class="amount">${money(r.price)}</div>${METHOD[r.method] ? `<span class="tag">${METHOD[r.method]}</span>` : ''}</div></div>`;
+const apptRow = r => {
+  const [label, tone] = STATUS[r.status] || [r.status, 'blue'];
+  return `<div class="row"><div class="time"><b><bdi>${esc(r.start)}</bdi></b><small><bdi>${esc(r.end)}</bdi></small></div><div class="row-main"><div class="row-title">${esc(r.client)}</div><div class="row-sub">${esc(serviceText(r))} · ${esc(r.barber)}</div></div><div class="row-side"><span class="status ${tone}">${label}</span><div class="row-sub" style="margin-top:4px">${money(r.price)}</div></div></div>`;
+};
+const requestRow = q => {
+  const names = (q.serviceIds || []).map(id => (state.snap?.services || []).find(s => s.id === id)?.nom).filter(Boolean).join('، ') || 'خدمة';
+  const barber = (state.snap?.coiffeurs || []).find(c => c.id === q.coiffeurId);
+  return `<div class="row"><div class="time"><b><bdi>${esc(q.heureDebut)}</bdi></b><small>${esc(dayLabel(q.date))}</small></div><div class="row-main"><div class="row-title">${esc(q.clientNom)}</div><div class="row-sub">${esc(names)}${barber ? ' · ' + esc(`${barber.prenom} ${barber.nom}`.trim()) : ''}</div></div><div class="row-side"><span class="status amber">بانتظار الاستلام</span></div></div>`;
+};
+const empty = (icon, text) => `<div class="empty"><div class="big">${icon}</div>${text}</div>`;
+const chips = (key, options, current) => `<div class="chip-row">${options.map(([v, l]) => `<button class="chip ${String(v) === String(current) ? 'on' : ''}" data-set="${key}" data-value="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+const secHead = (title, go) => `<div class="sec-head"><h3>${title}</h3>${go ? `<button class="link" data-go="${go}">عرض الكل</button>` : ''}</div>`;
+
+function renderHome() {
+  const t = today();
+  const rev = sumPays('in', t, t);
+  const exp = sumPays('out', t, t);
+  const net = rev - exp;
+  const count = paidSales().filter(r => r.date === t).length;
+  const upcoming = rdvs().filter(r => r.date === t && ['attente', 'confirme', 'en_cours'].includes(r.status)).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 5);
+  const recent = paidSales().slice(0, 6);
+  const banner = state.requests.length ? `<div class="banner">⏳ <span>${state.requests.length} موعد بانتظار وصوله إلى نظام الكمبيوتر</span></div>` : '';
+  return `${banner}<div class="grid2">
+    <div class="card stat hero"><small>صافي ربح اليوم</small><b class="${net >= 0 ? 'pos' : 'neg'}">${money(net)}</b></div>
+    <div class="card stat"><small>الإيرادات</small><b class="pos">${money(rev)}</b></div>
+    <div class="card stat"><small>المصاريف</small><b class="neg">${money(exp)}</b></div>
+    <div class="card stat"><small>عمليات البيع</small><b>${count}</b></div>
+    <div class="card stat"><small>مواعيد متبقية اليوم</small><b>${upcoming.length}</b></div>
+  </div>
+  ${secHead('آخر عمليات البيع', 'sales')}
+  ${recent.length ? `<div class="list">${recent.map(saleRow).join('')}</div>` : `<div class="list">${empty('🧾', 'لا توجد عمليات بيع بعد')}</div>`}
+  ${secHead('مواعيد اليوم المتبقية', 'appts')}
+  ${upcoming.length ? `<div class="list">${upcoming.map(apptRow).join('')}</div>` : `<div class="list">${empty('📅', 'لا توجد مواعيد متبقية اليوم')}</div>`}`;
+}
+
+function renderSales() {
+  const from = periodStart(state.salesPeriod);
+  let list = paidSales().filter(r => r.date >= from && r.date <= today());
+  if (state.salesBarber !== 'all') list = list.filter(r => r.barberId === state.salesBarber);
+  const total = list.reduce((s, r) => s + r.price, 0);
+  const barbers = [['all', 'كل الحلاقين'], ...(state.snap.coiffeurs || []).map(c => [c.id, `${c.prenom} ${c.nom}`.trim()])];
+  const groups = groupByDay(list, true);
+  return `${chips('salesPeriod', Object.entries(PERIOD_LABEL), state.salesPeriod)}${chips('salesBarber', barbers, state.salesBarber)}
+  <div class="card stat" style="margin-bottom:6px"><div class="kv"><div><small>إجمالي المبيعات</small><b class="gold">${money(total)}</b></div><div style="text-align:end"><small>عدد العمليات</small><b>${list.length}</b></div></div></div>
+  ${groups.length ? groups.map(([d, items]) => `<div class="day-head"><span>${esc(dayLabel(d))}</span><span>${money(items.reduce((s, r) => s + r.price, 0))}</span></div><div class="list">${items.map(saleRow).join('')}</div>`).join('') : empty('🧾', 'لا توجد مبيعات في هذه الفترة')}`;
+}
+
+function renderAppts() {
+  const t = today();
+  const upcoming = state.apptView === 'upcoming';
+  const list = rdvs().filter(r => upcoming ? r.date >= t : r.date < t).sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`));
+  const groups = groupByDay(list, !upcoming);
+  const pending = state.requests.length ? `<div class="sec-head" style="margin-top:4px"><h3>بانتظار الاستلام من الكمبيوتر</h3></div><div class="list" style="margin-bottom:6px">${state.requests.map(requestRow).join('')}</div>` : '';
+  return `${chips('apptView', [['upcoming', 'القادمة'], ['past', 'السابقة']], state.apptView)}${pending}
+  ${groups.length ? groups.map(([d, items]) => `<div class="day-head"><span>${esc(dayLabel(d))}</span><span>${items.length} موعد</span></div><div class="list">${(upcoming ? items : items.slice().sort((a, b) => b.start.localeCompare(a.start))).map(apptRow).join('')}</div>`).join('') : empty('📅', upcoming ? 'لا توجد مواعيد قادمة' : 'لا توجد مواعيد سابقة')}`;
+}
+
+function renderReports() {
+  const p = state.reportPeriod;
+  const from = periodStart(p);
+  const t = today();
+  const inRange = pays().filter(x => x.date >= from && x.date <= t);
+  const rev = inRange.filter(x => x.type === 'in').reduce((s, x) => s + x.amount, 0);
+  const exp = inRange.filter(x => x.type === 'out').reduce((s, x) => s + x.amount, 0);
+  const net = rev - exp;
+  const sales = paidSales().filter(r => r.date >= from && r.date <= t);
+  let chart = '';
+  if (p > 1) {
+    const days = [];
+    for (let d = from; d <= t; d = addDays(d, 1)) days.push(d);
+    const vals = days.map(d => inRange.filter(x => x.type === 'in' && x.date === d).reduce((s, x) => s + x.amount, 0));
+    const max = Math.max(...vals, 1);
+    const best = Math.max(...vals);
+    chart = `<div class="sec-head"><h3>الإيرادات اليومية</h3></div><div class="card"><div class="chart">${days.map((d, i) => `<div class="bar-col"><div class="bar" style="height:${vals[i] ? Math.max(vals[i] / max * 100, 4) : 0}%"></div><span>${p === 7 || i % 5 === 0 ? Number(d.slice(8)) : ''}</span></div>`).join('')}</div><div class="kv" style="margin-top:12px"><small style="color:var(--muted)">أعلى يوم</small><b class="gold">${money(best)}</b></div></div>`;
+  }
+  const byBarber = new Map();
+  sales.forEach(r => { const e = byBarber.get(r.barberId) || { name: r.barber || 'غير محدد', count: 0, total: 0 }; e.count++; e.total += r.price; byBarber.set(r.barberId, e); });
+  const barberList = [...byBarber.values()].sort((a, b) => b.total - a.total);
+  const bMax = Math.max(...barberList.map(b => b.total), 1);
+  const bySvc = new Map();
+  sales.forEach(r => (r.services || []).forEach(n => bySvc.set(n, (bySvc.get(n) || 0) + 1)));
+  const svcList = [...bySvc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const sMax = Math.max(...svcList.map(s => s[1]), 1);
+  const byMethod = new Map();
+  inRange.filter(x => x.type === 'in').forEach(x => byMethod.set(x.method, (byMethod.get(x.method) || 0) + x.amount));
+  const methodList = [...byMethod.entries()].sort((a, b) => b[1] - a[1]);
+  const byCat = new Map();
+  inRange.filter(x => x.type === 'out').forEach(x => { const k = x.category || 'أخرى'; byCat.set(k, (byCat.get(k) || 0) + x.amount); });
+  const catList = [...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const block = (title, body) => `<div class="sec-head"><h3>${title}</h3></div><div class="card">${body}</div>`;
+  return `${chips('reportPeriod', Object.entries(PERIOD_LABEL), p)}
+  <div class="grid2">
+    <div class="card stat hero"><small>صافي الربح — ${PERIOD_LABEL[p]}</small><b class="${net >= 0 ? 'pos' : 'neg'}">${money(net)}</b></div>
+    <div class="card stat"><small>الإيرادات</small><b class="pos">${money(rev)}</b></div>
+    <div class="card stat"><small>المصاريف</small><b class="neg">${money(exp)}</b></div>
+    <div class="card stat"><small>عمليات البيع</small><b>${sales.length}</b></div>
+    <div class="card stat"><small>متوسط العملية</small><b>${money(sales.length ? sales.reduce((s, r) => s + r.price, 0) / sales.length : 0)}</b></div>
+  </div>
+  ${chart}
+  ${block('أداء الحلاقين', barberList.length ? barberList.map(b => `<div class="kv"><span>${esc(b.name)} <small style="color:var(--muted)">· ${b.count} عملية</small></span><b class="gold">${money(b.total)}</b></div><div class="meter"><i style="width:${b.total / bMax * 100}%"></i></div>`).join('') : '<div class="hint">لا توجد بيانات</div>')}
+  ${block('أكثر الخدمات طلبًا', svcList.length ? svcList.map(([n, c]) => `<div class="kv"><span>${esc(n)}</span><b>${c}</b></div><div class="meter"><i style="width:${c / sMax * 100}%"></i></div>`).join('') : '<div class="hint">لا توجد بيانات</div>')}
+  ${block('طرق الدفع', methodList.length ? methodList.map(([m, v]) => `<div class="kv" style="padding:5px 0"><span>${METHOD[m] || 'أخرى'}</span><b>${money(v)}</b></div>`).join('') : '<div class="hint">لا توجد بيانات</div>')}
+  ${block('أبرز بنود المصاريف', catList.length ? catList.map(([c, v]) => `<div class="kv" style="padding:5px 0"><span>${esc(c)}</span><b class="neg">${money(v)}</b></div>`).join('') : '<div class="hint">لا توجد مصاريف</div>')}`;
+}
+
+function renderSyncText() {
+  const el = $('#sync-text');
+  if (!state.loaded) { el.textContent = 'جارٍ التحميل'; return; }
+  if (!state.snap) { el.textContent = 'بانتظار أول مزامنة'; return; }
+  el.textContent = state.updatedAt ? `آخر تحديث من النظام ${ago(state.updatedAt)}` : 'متصل';
+}
+
+function render() {
+  const y = window.scrollY;
+  $('#salon-name').textContent = state.snap?.nom || 'BarberPro';
+  renderSyncText();
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.go === state.tab));
+  $('#fab').hidden = !(state.snap && ['home', 'appts'].includes(state.tab));
+  const view = $('#view');
+  if (!state.loaded) { view.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+  if (!state.snap) { view.innerHTML = empty('🔄', 'لا توجد بيانات بعد.<br>شغّل التطبيق المكتبي وتأكد من اتصاله بالإنترنت ليبدأ إرسال البيانات إلى هنا.'); return; }
+  view.innerHTML = { home: renderHome, sales: renderSales, appts: renderAppts, reports: renderReports }[state.tab]();
+  window.scrollTo(0, y);
+}
+
+function setTab(name) {
+  state.tab = name;
+  const view = $('#view');
+  view.classList.remove('enter');
+  void view.offsetWidth;
+  view.classList.add('enter');
+  render();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { setTab(go.dataset.go); return; }
+  const set = e.target.closest('#view [data-set]');
+  if (set) { const v = set.dataset.value; state[set.dataset.set] = /^\d+$/.test(v) ? Number(v) : v; render(); }
+});
+
+function busyFor(barberId, date) {
+  const fromRdv = rdvs().filter(r => r.barberId === barberId && r.date === date && r.status !== 'annule' && r.status !== 'absent').map(r => ({ start: r.start, end: r.end }));
+  const fromReq = state.requests.filter(q => q.coiffeurId === barberId && q.date === date).map(q => ({ start: q.heureDebut, end: addMin(q.heureDebut, durationOf(q.serviceIds || [])) }));
+  return fromRdv.concat(fromReq);
+}
+
+function nearestSlot(barberId, dur) {
+  const barber = state.snap.coiffeurs.find(c => c.id === barberId);
+  if (!barber?.horaires) return null;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  for (let off = 0; off < 7; off++) {
+    const date = addDays(today(), off);
+    const h = barber.horaires[DAY_KEYS[weekday(date)]];
+    if (!h || !h.actif) continue;
+    let start = toMin(h.debut);
+    const end = toMin(h.fin);
+    if (off === 0) start = Math.max(start, Math.ceil(nowMin / 5) * 5);
+    const busy = busyFor(barberId, date);
+    for (; start + dur <= end; start += 5) {
+      const s = fromMin(start);
+      const e = fromMin(start + dur);
+      if (!busy.some(b => s < b.end && e > b.start)) return { date, start: s };
+    }
+  }
+  return null;
+}
+
+function renderSlots() {
+  const area = $('#slot-area');
+  form.slot = null;
+  form.slotDate = null;
+  const dur = durationOf([...form.services]);
+  if (form.urgent) {
+    const f = nearestSlot(form.barberId, dur);
+    if (!f) { area.innerHTML = '<div class="hint">لا يوجد وقت متاح لدى هذا الحلاق خلال الأيام السبعة القادمة.</div>'; return; }
+    form.slot = f.start;
+    form.slotDate = f.date;
+    area.innerHTML = `<div class="urgent-result"><strong><bdi>${f.start}</bdi></strong><span>${esc(dayLabel(f.date))}</span></div>`;
+    return;
+  }
+  const barber = state.snap.coiffeurs.find(c => c.id === form.barberId);
+  const h = barber?.horaires?.[DAY_KEYS[weekday(form.date)]];
+  if (!h || !h.actif) { area.innerHTML = '<div class="hint">الحلاق لا يعمل في هذا اليوم.</div>'; return; }
+  const busy = busyFor(form.barberId, form.date);
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const isToday = form.date === today();
+  const buttons = [];
+  let any = false;
+  for (let start = toMin(h.debut); start + dur <= toMin(h.fin); start += 30) {
+    const s = fromMin(start);
+    const e = fromMin(start + dur);
+    const taken = busy.some(b => s < b.end && e > b.start) || (isToday && start < nowMin);
+    if (!taken) any = true;
+    buttons.push(`<button type="button" class="slot" data-slot="${s}" ${taken ? 'disabled' : ''}><bdi>${s}</bdi></button>`);
+  }
+  area.innerHTML = any ? `<div class="slots">${buttons.join('')}</div>` : '<div class="hint">لا يوجد وقت متاح في هذا اليوم، يرجى تجربة يوم آخر.</div>';
+}
+
+function openSheet() {
+  const snap = state.snap;
+  if (!snap?.coiffeurs?.length || !snap?.services?.length) { toast('لا توجد خدمات أو حلاقون متاحون بعد', 'bad'); return; }
+  form = { barberId: snap.coiffeurs[0].id, services: new Set(), urgent: false, date: today(), slot: null, slotDate: null };
+  $('#sheet-body').innerHTML = `
+    <label class="field"><span>الحلاق</span><select class="input" id="f-barber">${snap.coiffeurs.map(c => `<option value="${esc(c.id)}">${esc(`${c.prenom} ${c.nom}`.trim())}</option>`).join('')}</select></label>
+    <div class="field"><span>الخدمات</span>${snap.services.map(s => `<label class="check"><input type="checkbox" data-svc="${esc(s.id)}"><span class="nm">${esc(s.nom)}</span><small>${s.duree} د · ${money(s.prix)}</small></label>`).join('')}</div>
+    <label class="switch"><span><b>⚡ فورًا</b><br><small style="color:var(--muted)">أقرب وقت متاح لدى الحلاق</small></span><input type="checkbox" id="f-urgent"></label>
+    <label class="field" id="date-wrap"><span>التاريخ</span><input class="input" type="date" id="f-date" min="${today()}" value="${today()}"></label>
+    <div class="field"><span>الوقت</span><div id="slot-area"></div></div>
+    <label class="field"><span>اسم العميل</span><input class="input" id="f-name" placeholder="الاسم الكامل" autocomplete="off"></label>
+    <label class="field"><span>رقم الهاتف</span><input class="input" id="f-phone" type="tel" inputmode="tel" placeholder="0555 00 00 00" dir="ltr" autocomplete="off"></label>
+    <p class="error" id="f-error" hidden></p>
+    <button class="btn" id="f-submit">تأكيد الموعد</button>`;
+  renderSlots();
+  $('#backdrop').classList.add('on');
+  $('#sheet').classList.add('on');
+  $('#sheet').scrollTop = 0;
+}
+
+function closeSheet() {
+  $('#backdrop').classList.remove('on');
+  $('#sheet').classList.remove('on');
+}
+
+function formError(msg) {
+  const el = $('#f-error');
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+$('#fab').addEventListener('click', openSheet);
+$('#sheet-close').addEventListener('click', closeSheet);
+$('#backdrop').addEventListener('click', closeSheet);
+
+$('#sheet-body').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'f-barber') { form.barberId = t.value; renderSlots(); }
+  else if (t.id === 'f-date') { form.date = t.value || today(); renderSlots(); }
+  else if (t.id === 'f-urgent') { form.urgent = t.checked; $('#date-wrap').hidden = t.checked; renderSlots(); }
+  else if (t.dataset.svc) { t.checked ? form.services.add(t.dataset.svc) : form.services.delete(t.dataset.svc); renderSlots(); }
+});
+
+$('#sheet-body').addEventListener('click', e => {
+  const slot = e.target.closest('[data-slot]');
+  if (slot && !slot.disabled) {
+    document.querySelectorAll('.slot').forEach(b => b.classList.remove('on'));
+    slot.classList.add('on');
+    form.slot = slot.dataset.slot;
+    form.slotDate = form.date;
+    return;
+  }
+  if (e.target.id !== 'f-submit') return;
+  $('#f-error').hidden = true;
+  const name = $('#f-name').value.trim();
+  const phone = $('#f-phone').value.trim();
+  if (!form.services.size) return formError('يرجى اختيار خدمة واحدة على الأقل.');
+  if (!form.slot || !form.slotDate) return formError(form.urgent ? 'لا يوجد وقت متاح لدى هذا الحلاق.' : 'يرجى اختيار وقت.');
+  if (!name) return formError('يرجى إدخال اسم العميل.');
+  if (phone.replace(/\D/g, '').length < 8) return formError('يرجى إدخال رقم هاتف صحيح.');
+  const payload = { clientNom: name, clientTelephone: phone, coiffeurId: form.barberId, serviceIds: [...form.services], date: form.slotDate, heureDebut: form.slot, notes: form.urgent ? '⚡ موعد فوري' : '', createdAt: serverTimestamp() };
+  addDoc(collection(db, 'salons', state.salonId, 'appointmentRequests'), payload).catch(() => toast('تعذر إرسال الموعد، يرجى المحاولة مرة أخرى.', 'bad'));
+  closeSheet();
+  toast(navigator.onLine ? 'تم إرسال الموعد، وسيدخل إلى نظام الكمبيوتر تلقائيًا.' : 'تم حفظ الموعد، وسيُرسل عند عودة الاتصال بالإنترنت.', 'ok');
+  setTab('appts');
+});
+
+function teardown() {
+  unsubs.forEach(u => u());
+  unsubs = [];
+  Object.assign(state, { salonId: null, snap: null, updatedAt: null, loaded: false, requests: [], tab: 'home' });
+  knownPaid = null;
+  knownIds = null;
+}
+
+function showFatal(msg) {
+  state.loaded = true;
+  state.snap = null;
+  $('#view').innerHTML = `${empty('⚠️', esc(msg))}<button class="btn ghost" id="retry">إعادة المحاولة</button>`;
+  $('#retry').addEventListener('click', () => location.reload());
+  $('#fab').hidden = true;
+}
+
+function announce(next) {
+  const paid = new Set(next.rendezVous.filter(r => r.paid).map(r => r.id));
+  const ids = new Set(next.rendezVous.map(r => r.id));
+  if (knownPaid) {
+    const fresh = next.rendezVous.filter(r => r.paid && !knownPaid.has(r.id));
+    if (fresh.length === 1) toast(`عملية بيع جديدة: ${serviceText(fresh[0])} — ${Number(fresh[0].price).toLocaleString('fr-FR')} ${next.devise || ''}`, 'ok');
+    else if (fresh.length > 1) toast(`${fresh.length} عمليات بيع جديدة`, 'ok');
+    const appts = next.rendezVous.filter(r => !knownIds.has(r.id) && !r.paid);
+    if (appts.length) toast(appts.length === 1 ? `موعد جديد: ${appts[0].client} — ${appts[0].start}` : `${appts.length} مواعيد جديدة`);
+    if ((fresh.length || appts.length) && navigator.vibrate) navigator.vibrate(60);
+  }
+  knownPaid = paid;
+  knownIds = ids;
+}
+
+async function start(user) {
+  $('#login').hidden = true;
+  $('#app').hidden = false;
+  render();
+  try {
+    const link = await getDoc(doc(db, 'dashboardUsers', user.uid));
+    if (!link.exists() || !link.data().salonId) return showFatal('هذا الحساب غير مرتبط بأي صالون حتى الآن.');
+    state.salonId = link.data().salonId;
+    unsubs.push(onSnapshot(doc(db, 'salons', state.salonId, 'live', 'snapshot'), snap => {
+      state.loaded = true;
+      if (snap.exists()) {
+        const data = snap.data();
+        data.rendezVous = data.rendezVous || [];
+        data.paiements = data.paiements || [];
+        data.coiffeurs = data.coiffeurs || [];
+        data.services = data.services || [];
+        announce(data);
+        state.snap = data;
+        state.updatedAt = data.updatedAt?.toDate ? data.updatedAt.toDate() : state.updatedAt;
+      } else {
+        state.snap = null;
+      }
+      render();
+    }, () => showFatal('تعذر قراءة بيانات الصالون. تحقق من الاتصال ومن ربط الحساب.')));
+    unsubs.push(onSnapshot(collection(db, 'salons', state.salonId, 'appointmentRequests'), snap => {
+      state.requests = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => `${a.date}${a.heureDebut}`.localeCompare(`${b.date}${b.heureDebut}`));
+      if (state.loaded) render();
+    }, () => {}));
+  } catch (err) {
+    showFatal(navigator.onLine ? 'تعذر تحميل بيانات الحساب. تحقق من ربط الحساب بالصالون.' : 'لا يوجد اتصال بالإنترنت.');
+  }
+}
+
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#login-error');
+  const btn = $('#login-btn');
+  err.hidden = true;
+  const email = $('#email').value.trim();
+  const password = $('#password').value;
+  if (!email || !password) { err.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.'; err.hidden = false; return; }
+  btn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (ex) {
+    const code = ex?.code || '';
+    err.textContent = code === 'auth/network-request-failed' ? 'تعذر الاتصال بالإنترنت.'
+      : code === 'auth/unauthorized-domain' ? 'هذا النطاق غير مصرّح به في إعدادات Firebase.'
+      : code === 'auth/too-many-requests' ? 'محاولات كثيرة، يرجى الانتظار قليلًا ثم المحاولة مجددًا.'
+      : 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#logout-btn').addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, user => {
+  $('#boot').hidden = true;
+  teardown();
+  closeSheet();
+  if (user) start(user);
+  else { $('#app').hidden = true; $('#login').hidden = false; }
+});
+
+const syncNet = () => document.body.classList.toggle('offline', !navigator.onLine);
+window.addEventListener('online', syncNet);
+window.addEventListener('offline', syncNet);
+syncNet();
+setInterval(renderSyncText, 30000);
+</script>
+</body>
+</html>

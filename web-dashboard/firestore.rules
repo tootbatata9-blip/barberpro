@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAnonymous() {
+      return request.auth != null
+             && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function isDashboardUser() {
+      return request.auth != null
+             && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function linkedSalonId() {
+      return get(/databases/$(database)/documents/dashboardUsers/$(request.auth.uid)).data.salonId;
+    }
+
+    match /salons/{salonId}/{document=**} {
+      // Desktop app (anonymous) — full read/write on its own salon.
+      // Each install only ever knows its own random salonId, which is
+      // the capability token here, same trust model as before.
+      allow read, write: if isAnonymous();
+
+      // Web dashboard / booking page (real email+password login) — only
+      // the one salon this account is linked to via /dashboardUsers/{uid}.
+      allow read, write: if isDashboardUser() && linkedSalonId() == salonId;
+    }
+
+    // A dashboard account can only ever read its own link — never browse
+    // or guess other accounts' salon assignments.
+    match /dashboardUsers/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
