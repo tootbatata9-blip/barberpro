@@ -493,7 +493,7 @@ const fr = {
   cash_withdraw_confirm: 'Confirmer le retrait',
   cash_withdraw_too_much: 'Montant supérieur au solde en caisse',
   cash_withdraw_all: 'Retirer tout le montant',
-  cash_taken_day: 'Retraits du jour',
+  cash_taken_day: 'Retiré aujourd\'hui',
 };
 
 export default fr;

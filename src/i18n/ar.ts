@@ -495,7 +495,7 @@ const ar: Record<TranslationKeys, string> = {
   cash_withdraw_confirm: 'تأكيد السحب',
   cash_withdraw_too_much: 'المبلغ أكبر من الموجود في الخزنة',
   cash_withdraw_all: 'سحب كامل المبلغ',
-  cash_taken_day: 'المسحوب اليوم',
+  cash_taken_day: 'تم سحب اليوم',
 };
 
 export default ar;

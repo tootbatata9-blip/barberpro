@@ -55,7 +55,8 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
     const out = day.filter(p => p.type === 'sortie').reduce((s, p) => s + p.montant, 0);
     const taken = day.filter(p => p.type === 'retrait').reduce((s, p) => s + p.montant, 0);
     const opening = net(cashPays.filter(p => p.date < cashDate));
-    return { opening, inn, out, taken, closing: opening + inn - out - taken };
+    const withdrawals = day.filter(p => p.type === 'retrait');
+    return { opening, inn, out, taken, withdrawals, closing: opening + inn - out - taken };
   }, [paiements, cashDate]);
 
   const handleWithdraw = () => {
@@ -157,6 +158,16 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
               </div>
             ))}
           </div>
+          {cash.withdrawals.length > 0 && (
+            <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b' }}>{t('cash_taken_day')}:</span>
+              {cash.withdrawals.map(w => (
+                <span key={w.id} style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 8, background: '#f59e0b20', color: '#f59e0b', border: '1px solid #f59e0b40' }}>
+                  {formatMoney(w.montant, settings.devise)}{w.description && w.description !== t('cash_withdraw_cat') ? ` · ${w.description}` : ''}
+                </span>
+              ))}
+            </div>
+          )}
           {showWithdraw && (
             <div style={{ marginTop: 14, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
               <div>
