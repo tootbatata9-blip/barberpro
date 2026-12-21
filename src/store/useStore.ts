@@ -489,6 +489,9 @@ export function useStore() {
           categorie: categoriesRef.current[0]?.id ?? '',
           couleur: '#d4a843',
           actif: true,
+          ...(p.commissionService !== undefined && p.commissionService !== '' && Number.isFinite(Number(p.commissionService))
+            ? { commissionService: Math.min(100, Math.max(0, Number(p.commissionService))) }
+            : {}),
         };
         setServices(prev => (prev.some(s => s.id === id) ? prev : [...prev, service]));
       }

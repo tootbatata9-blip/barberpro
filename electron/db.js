@@ -40,7 +40,7 @@ const TABLES = {
     bool: [],
   },
   services: {
-    columns: ['id', 'nom', 'description', 'prix', 'duree', 'categorie', 'couleur', 'actif', 'consommeStock', 'produitsConsommes', 'partCommission'],
+    columns: ['id', 'nom', 'description', 'prix', 'duree', 'categorie', 'couleur', 'actif', 'consommeStock', 'produitsConsommes', 'partCommission', 'commissionService'],
     json: ['produitsConsommes'],
     bool: ['actif', 'consommeStock'],
     nullableBool: ['partCommission'],
@@ -108,7 +108,7 @@ function initDb() {
     CREATE TABLE IF NOT EXISTS services (
       id TEXT PRIMARY KEY, nom TEXT, description TEXT, prix REAL, duree INTEGER,
       categorie TEXT, couleur TEXT, actif INTEGER, consommeStock INTEGER,
-      produitsConsommes TEXT, partCommission INTEGER
+      produitsConsommes TEXT, partCommission INTEGER, commissionService REAL
     );
     CREATE TABLE IF NOT EXISTS coiffeurs (
       id TEXT PRIMARY KEY, nom TEXT, prenom TEXT, telephone TEXT,
@@ -144,6 +144,9 @@ function initDb() {
   const existingCols = db.prepare(`PRAGMA table_info(services)`).all().map(c => c.name);
   if (!existingCols.includes('partCommission')) {
     db.exec(`ALTER TABLE services ADD COLUMN partCommission INTEGER`);
+  }
+  if (!existingCols.includes('commissionService')) {
+    db.exec(`ALTER TABLE services ADD COLUMN commissionService REAL`);
   }
 
   return db;
