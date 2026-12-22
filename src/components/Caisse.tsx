@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { CreditCard, Plus, TrendingUp, TrendingDown, DollarSign, Printer, X, Search } from 'lucide-react';
 import { Paiement, Client, Coiffeur, RendezVous, Service, SalonSettings } from '../types';
 import { v4 as uuidv4 } from 'uuid';
@@ -20,10 +20,16 @@ interface Props {
 }
 
 const METHODES = ['especes'] as const;
+const PAGE_SIZE = 50;
 
 export default function Caisse({ paiements, clients = [], rendezVous = [], coiffeurs = [], services = [], settings, addPaiement, deletePaiement }: Props) {
   const { t, lang } = useI18n();
   const locale = lang === 'ar' ? 'ar' : 'fr-FR';
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }), [locale]);
+  const formatDate = (value: string) => {
+    const date = new Date(value + 'T00:00:00');
+    return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
+  };
 
   const METHODE_LABELS: Record<string, string> = {
     especes: `💵 ${t('pay_cash')}`,
@@ -36,6 +42,7 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
   const [filterType, setFilterType] = useState<'tous' | 'entree' | 'sortie'>('tous');
   const [filterMethode, setFilterMethode] = useState('tous');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(0);
   const [showReceipt, setShowReceipt] = useState<Paiement | null>(null);
   const [showCashDrawer, setShowCashDrawer] = useState(false);
   const todayStr = () => new Date().toISOString().split('T')[0];
@@ -45,8 +52,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
   const [wNote, setWNote] = useState('');
   const [wError, setWError] = useState('');
 
-  // Cash physically in the drawer on a given day: everything before that day
-  // (opening balance) plus that day's entries minus its exits and withdrawals.
   const cash = useMemo(() => {
     const cashPays = paiements.filter(p => p.methode === 'especes');
     const net = (list: Paiement[]) => list.reduce((s, p) => s + (p.type === 'entree' ? p.montant : -p.montant), 0);
@@ -82,11 +87,19 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
         if (filterType !== 'tous' && p.type !== filterType) return false;
         if (filterDate && p.date !== filterDate) return false;
         if (filterMethode !== 'tous' && p.methode !== filterMethode) return false;
-        if (search && !p.description.toLowerCase().includes(search.toLowerCase())) return false;
+        if (search && !(p.description ?? '').toLowerCase().includes(search.toLowerCase())) return false;
         return true;
       })
-      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || b.id.localeCompare(a.id));
   }, [paiements, filterType, filterDate, filterMethode, search]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visible = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+
+  useEffect(() => { setPage(0); }, [filterDate, filterType, filterMethode, search]);
+
+  const closeDrawer = useCallback(() => setShowCashDrawer(false), []);
 
   const stats = useMemo(() => {
     const entrees = paiements.filter(p => p.type === 'entree');
@@ -117,9 +130,8 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
   };
 
   return (
-    <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      {/* Header */}
-      <div style={{ padding: '24px 28px', borderBottom: '1px solid var(--border-color)', flexShrink: 0 }}>
+    <div className="animate-fade-in" style={{ height: '100%', overflowY: 'auto' }}>
+      <div style={{ padding: '24px 28px', borderBottom: '1px solid var(--border-color)' }}>
         <div className="flex items-center justify-between" style={{ marginBottom: 16 }}>
           <div>
             <h1 className="page-title">{t('caisse_title')}</h1>
@@ -130,7 +142,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
           </button>
         </div>
 
-        {/* Cash in drawer, per day */}
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '16px 20px', marginBottom: 16 }}>
           <div className="flex items-center justify-between" style={{ marginBottom: 12, gap: 12, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -184,7 +195,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
           )}
         </div>
 
-        {/* KPI */}
         <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 16 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid #22c55e40', borderRadius: 14, padding: '16px 20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -222,7 +232,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
           </div>
         </div>
 
-        {/* Methods breakdown */}
         <div className="flex gap-3" style={{ marginBottom: 16 }}>
           {stats.parMethode.map(m => (
             <div key={m.methode} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 10, padding: '8px 14px', fontSize: 12 }}>
@@ -232,7 +241,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
           ))}
         </div>
 
-        {/* Filters */}
         <div className="flex gap-3">
           <div style={{ position: 'relative' }}>
             <Search size={13} style={{ position: 'absolute', insetInlineStart: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--placeholder-color)' }} />
@@ -251,9 +259,8 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
         </div>
       </div>
 
-      {/* Table */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 28px' }}>
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, overflow: 'hidden' }}>
+      <div style={{ padding: '16px 28px' }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
@@ -263,10 +270,10 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
               </tr>
             </thead>
             <tbody>
-              {filtered.map(p => (
+              {visible.map(p => (
                 <tr key={p.id} className="table-row-hover" style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <td style={{ padding: '12px 16px', fontSize: 12, color: 'var(--text-nav)' }}>
-                    {new Date(p.date + 'T00:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {formatDate(p.date)}
                   </td>
                   <td style={{ padding: '12px 16px', fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>{p.description}</td>
                   <td style={{ padding: '12px 16px' }}>
@@ -304,9 +311,15 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
             </div>
           )}
         </div>
+        {pageCount > 1 && (
+          <div className="flex items-center gap-3" style={{ justifyContent: 'center', marginTop: 16 }}>
+            <button className="btn-outline" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{lang === 'ar' ? '→' : '←'}</button>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)' }}>{currentPage + 1} / {pageCount}</span>
+            <button className="btn-outline" disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)}>{lang === 'ar' ? '←' : '→'}</button>
+          </div>
+        )}
       </div>
 
-      {/* Add Transaction Modal */}
       {showModal && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
           <div className="modal-content dark-card" style={{ borderRadius: 20, padding: 28, width: 480 }}>
@@ -317,7 +330,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
               </button>
             </div>
 
-            {/* Type */}
             <div style={{ marginBottom: 16 }}>
               <label style={{ fontSize: 12, color: 'var(--text-nav)', fontWeight: 600, display: 'block', marginBottom: 8 }}>{t('transaction_type')}</label>
               <div className="flex gap-3">
@@ -366,7 +378,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
         </div>
       )}
 
-      {/* Receipt Modal */}
       {showReceipt && (() => {
         const rdv = showReceipt.rendezVousId ? rendezVous.find(r => r.id === showReceipt.rendezVousId) : null;
         const client = showReceipt.clientId
@@ -387,8 +398,7 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
         );
       })()}
 
-      {/* Cash drawer animation when a new "entrée" transaction is recorded */}
-      <CashDrawer show={showCashDrawer} onDone={() => setShowCashDrawer(false)} />
+      <CashDrawer show={showCashDrawer} onDone={closeDrawer} />
     </div>
   );
 }
