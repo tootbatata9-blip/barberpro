@@ -83,6 +83,13 @@ export default function Dashboard({ clients, coiffeurs, rendezVous, paiements, p
             </div>
           ))}
         </div>
+        <div className="panel flex gap-2" style={{ flexWrap: 'wrap', padding: 8 }}>
+          {quick.map(q => (
+            <button key={q.page} className="chip" onClick={() => setCurrentPage(q.page)}><q.icon size={14} />{q.label}</button>
+          ))}
+        </div>
+        <div className="cols">
+          <div className="stack">
         <div className="panel">
           <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}>{L('المداخيل خلال 12 شهرا', 'Revenus sur 12 mois')}</div>
           <ResponsiveContainer width="100%" height={170}>
@@ -103,12 +110,9 @@ export default function Dashboard({ clients, coiffeurs, rendezVous, paiements, p
           ))}
           {actions.length === 0 && <div className="line" style={{ color: 'var(--text-muted)' }}>{L('لا توجد مهام الآن', 'Rien à faire pour le moment')}</div>}
         </div>
-        <div className="panel flex gap-2" style={{ flexWrap: 'wrap', padding: 8 }}>
-          {quick.map(q => (
-            <button key={q.page} className="chip" onClick={() => setCurrentPage(q.page)}><q.icon size={14} />{q.label}</button>
-          ))}
-        </div>
-        <details className="panel">
+          </div>
+          <div className="stack">
+        <details className="panel" open>
           <summary>{t('nav_barbers')}<span>{coiffeurs.filter(c => c.actif).length}</span></summary>
           {coiffeurs.filter(c => c.actif).map(c => (
             <div key={c.id} className="line">
@@ -123,6 +127,8 @@ export default function Dashboard({ clients, coiffeurs, rendezVous, paiements, p
             <div key={c.id} className="line"><span>{c.prenom} {c.nom}</span><span>{money(c.totalDepense)}</span></div>
           ))}
         </details>
+          </div>
+        </div>
       </div>
     </div>
   );

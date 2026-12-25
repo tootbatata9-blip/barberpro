@@ -19,7 +19,6 @@ interface Props {
   deletePaiement: (id: string) => void;
 }
 
-const METHODES = ['especes'] as const;
 const PAGE_SIZE = 50;
 
 export default function Caisse({ paiements, clients = [], rendezVous = [], coiffeurs = [], services = [], settings, addPaiement, deletePaiement }: Props) {
@@ -111,10 +110,6 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
       totalSorties: sorties.reduce((s, p) => s + p.montant, 0),
       todayEntrees: todayEntrees.reduce((s, p) => s + p.montant, 0),
       todaySorties: todaySorties.reduce((s, p) => s + p.montant, 0),
-      parMethode: METHODES.map(m => ({
-        methode: m,
-        total: entrees.filter(p => p.methode === m).reduce((s, p) => s + p.montant, 0),
-      })),
     };
   }, [paiements, today]);
 
@@ -195,7 +190,10 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
           )}
         </div>
 
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 16 }}>
+        <details className="panel" style={{ marginBottom: 12 }}>
+          <summary>{lang === 'ar' ? 'الإحصائيات العامة' : 'Statistiques globales'}<span>{formatMoney(solde, settings.devise)}</span></summary>
+          <div style={{ marginTop: 12 }}>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 0 }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid #22c55e40', borderRadius: 14, padding: '16px 20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <TrendingUp size={16} style={{ color: '#22c55e' }} />
@@ -232,16 +230,10 @@ export default function Caisse({ paiements, clients = [], rendezVous = [], coiff
           </div>
         </div>
 
-        <div className="flex gap-3" style={{ marginBottom: 16 }}>
-          {stats.parMethode.map(m => (
-            <div key={m.methode} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 10, padding: '8px 14px', fontSize: 12 }}>
-              <span style={{ color: 'var(--text-muted)' }}>{METHODE_LABELS[m.methode]}</span>
-              <span style={{ color: 'var(--accent)', fontWeight: 700, marginInlineStart: 8 }}>{formatMoney(m.total, settings.devise)}</span>
-            </div>
-          ))}
-        </div>
+          </div>
+        </details>
 
-        <div className="flex gap-3">
+        <div className="flex gap-3" style={{ flexWrap: 'wrap' }}>
           <div style={{ position: 'relative' }}>
             <Search size={13} style={{ position: 'absolute', insetInlineStart: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--placeholder-color)' }} />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('search')} style={{ paddingInlineStart: 30, height: 36, width: 180, fontSize: 13 }} />

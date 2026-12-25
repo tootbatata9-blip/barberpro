@@ -573,3 +573,15 @@ select option { background: var(--bg-solid); }
 details.panel summary { cursor: pointer; font-weight: 700; font-size: 14px; }
 details.panel summary span { color: var(--text-muted); font-weight: 500; font-size: 12px; margin-inline-start: 8px; }
 button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); }
+
+.page-title { font-size: 22px; letter-spacing: 0; }
+div[style*="padding: 24px 28px"] { padding: 18px 26px 14px !important; }
+table { font-variant-numeric: tabular-nums; }
+thead { background: var(--bg-input); }
+th { font-size: 12px !important; white-space: nowrap; }
+.panel { padding: 14px 16px; }
+.panel .line + .line { border-top: 1px solid var(--border-color); }
+.line:hover { color: var(--accent); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 1180px) { .cols { grid-template-columns: 1fr; } }
