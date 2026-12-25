@@ -532,3 +532,44 @@ select option {
   letter-spacing: 0.3px;
   text-align: center;
 }
+
+:root, .theme-dark {
+  --bg-app: radial-gradient(90% 70% at 8% 45%, #7a3a22 0%, transparent 60%), radial-gradient(80% 60% at 75% 70%, #6b3a26 0%, transparent 65%), linear-gradient(170deg, #2c3a4a 0%, #3a2b28 55%, #241a19 100%);
+  --bg-card: rgba(255, 255, 255, 0.065);
+  --bg-input: rgba(255, 255, 255, 0.08);
+  --bg-solid: #2e2625;
+  --border-color: rgba(255, 255, 255, 0.13);
+  --text-primary: #fbf6f2;
+  --text-secondary: #e6dbd4;
+  --text-muted: #b9aaa2;
+  --text-nav: #d8ccc5;
+  --accent: #f28c58;
+  --accent-hover: #ffa06c;
+  --accent-contrast: #26160f;
+  --accent-soft-bg: rgba(255, 255, 255, 0.13);
+  --accent-soft-border: rgba(255, 255, 255, 0.16);
+  --bg-scrollbar-track: transparent;
+}
+.theme-light {
+  --bg-app: radial-gradient(90% 70% at 8% 45%, #f6c9ab 0%, transparent 60%), linear-gradient(170deg, #dbe6f0 0%, #f6e8df 60%, #f3ddd0 100%);
+  --bg-card: rgba(255, 255, 255, 0.62);
+  --bg-input: rgba(255, 255, 255, 0.8);
+  --bg-solid: #fffaf7;
+  --border-color: rgba(70, 40, 25, 0.13);
+  --accent: #c25a27;
+  --accent-hover: #d66c38;
+  --accent-soft-bg: rgba(255, 255, 255, 0.75);
+  --accent-soft-border: rgba(70, 40, 25, 0.14);
+}
+select option { background: var(--bg-solid); }
+.modal-content, div[style*="position: fixed"]:not(.cash-drawer-overlay) > div { background-color: var(--bg-solid) !important; }
+.btn-gold { background: var(--text-primary); color: var(--bg-solid); }
+.btn-outline { color: var(--text-primary); border-color: var(--border-color); background: var(--bg-input); }
+.nav-item { padding: 8px 12px; margin-bottom: 1px; border-radius: 9px; }
+.nav-item:hover, .btn-outline:hover { background: var(--accent-soft-bg); color: var(--text-primary); }
+.panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 18px; }
+.chip { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 9px; border: 0; background: var(--bg-input); color: var(--text-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
+.line { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 13px; }
+details.panel summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+details.panel summary span { color: var(--text-muted); font-weight: 500; font-size: 12px; margin-inline-start: 8px; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); }

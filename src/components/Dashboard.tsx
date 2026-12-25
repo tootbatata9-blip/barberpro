@@ -1,12 +1,7 @@
 import { useMemo } from 'react';
-import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell,
-} from 'recharts';
-import {
-  TrendingUp, Users, CalendarCheck, Scissors, Clock, DollarSign,
-  CheckCircle, AlertCircle, Star, ArrowUpRight,
-} from 'lucide-react';
-import { Client, Service, Coiffeur, RendezVous, Paiement, SalonSettings } from '../types';
+import { AreaChart, Area, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { Zap, CalendarPlus, UserPlus, BarChart3, Settings, Circle } from 'lucide-react';
+import { Client, Service, Coiffeur, RendezVous, Paiement, SalonSettings, Produit, AppPage } from '../types';
 import { useI18n } from '../i18n';
 import { formatMoney } from '../utils/currency';
 
@@ -16,330 +11,118 @@ interface DashboardProps {
   coiffeurs: Coiffeur[];
   rendezVous: RendezVous[];
   paiements: Paiement[];
+  produits: Produit[];
   settings: SalonSettings;
-  setCurrentPage: (p: any) => void;
+  isAdmin: boolean;
+  setCurrentPage: (p: AppPage) => void;
 }
 
-const statutColors: Record<string, string> = {
-  attente: '#f97316',
-  confirme: '#3b82f6',
-  en_cours: '#d4a843',
-  termine: '#22c55e',
-  annule: '#ef4444',
-  absent: '#8b5cf6',
-};
-
-export default function Dashboard({ clients, services, coiffeurs, rendezVous, paiements, settings, setCurrentPage }: DashboardProps) {
+export default function Dashboard({ clients, coiffeurs, rendezVous, paiements, produits, settings, isAdmin, setCurrentPage }: DashboardProps) {
   const { t, lang } = useI18n();
-  const locale = lang === 'ar' ? 'ar' : 'fr-FR';
-
-  const statutLabels: Record<string, string> = {
-    attente: t('status_attente'), confirme: t('status_confirme'), en_cours: t('status_en_cours'),
-    termine: t('status_termine'), annule: t('status_annule'), absent: t('status_absent'),
-  };
-
+  const ar = lang === 'ar';
+  const locale = ar ? 'ar' : 'fr-FR';
+  const L = (a: string, f: string) => (ar ? a : f);
+  const money = (n: number) => formatMoney(n, settings.devise);
   const today = new Date().toISOString().split('T')[0];
 
-  const stats = useMemo(() => {
-    const todayRdv = rendezVous.filter(r => r.date === today);
-    const todayRevenu = paiements
-      .filter(p => p.date === today && p.type === 'entree')
-      .reduce((s, p) => s + p.montant, 0);
-    const totalRevenu = paiements
-      .filter(p => p.type === 'entree')
-      .reduce((s, p) => s + p.montant, 0);
-    const todayTermines = todayRdv.filter(r => r.statut === 'termine').length;
-    const todayAttente = todayRdv.filter(r => r.statut === 'attente').length;
-    const todayEnCours = todayRdv.filter(r => r.statut === 'en_cours').length;
-    return { todayRdv: todayRdv.length, todayRevenu, totalRevenu, todayTermines, todayAttente, todayEnCours };
-  }, [rendezVous, paiements, today]);
-
-  // Generate last 7 days revenue data
-  const weeklyData = useMemo(() => {
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
-      const dayLabel = d.toLocaleDateString(locale, { weekday: 'short' });
-      const revenue = paiements
-        .filter(p => p.date === dateStr && p.type === 'entree')
-        .reduce((s, p) => s + p.montant, 0);
-      const rdvCount = rendezVous.filter(r => r.date === dateStr).length;
-      days.push({ name: dayLabel, revenue, rdv: rdvCount });
+  const data = useMemo(() => {
+    const byMonth = new Map<string, number>();
+    let todayRevenue = 0;
+    let todayOut = 0;
+    for (const p of paiements) {
+      if (p.date === today && p.type === 'entree') todayRevenue += p.montant;
+      if (p.date === today && p.type === 'sortie') todayOut += p.montant;
+      if (p.type === 'entree') byMonth.set(p.date.slice(0, 7), (byMonth.get(p.date.slice(0, 7)) ?? 0) + p.montant);
     }
-    return days;
-  }, [paiements, rendezVous, locale]);
-
-  // Services distribution
-  const servicesDist = useMemo(() => {
-    const counts: Record<string, number> = {};
-    rendezVous.forEach(r => {
-      r.serviceIds.forEach(sid => {
-        counts[sid] = (counts[sid] || 0) + 1;
-      });
+    const format = new Intl.DateTimeFormat(locale, { month: 'short' });
+    const now = new Date();
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      return { name: format.format(d), total: byMonth.get(key) ?? 0 };
     });
-    return services.map(s => ({ name: s.nom, value: counts[s.id] || 0, couleur: s.couleur }))
-      .filter(s => s.value > 0)
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 5);
-  }, [services, rendezVous]);
+    return { todayRevenue, todayOut, months };
+  }, [paiements, today, locale]);
 
-  const todayRdvList = useMemo(() =>
-    rendezVous
-      .filter(r => r.date === today)
-      .sort((a, b) => a.heureDebut.localeCompare(b.heureDebut))
-  , [rendezVous, today]);
-
-  const topClients = useMemo(() =>
-    [...clients].sort((a, b) => b.totalDepense - a.totalDepense).slice(0, 5)
-  , [clients]);
+  const todayList = rendezVous.filter(r => r.date === today);
+  const open = todayList.filter(r => ['attente', 'confirme', 'en_cours'].includes(r.statut)).sort((a, b) => a.heureDebut.localeCompare(b.heureDebut));
+  const lowStock = isAdmin ? produits.filter(p => p.actif && p.quantiteStock <= p.seuilAlerte) : [];
+  const clientName = (id: string) => {
+    const c = clients.find(x => x.id === id);
+    return c ? `${c.prenom} ${c.nom}` : t('walk_in_client');
+  };
+  const actions = [
+    ...open.map(r => ({ id: r.id, label: `${r.heureDebut} ${clientName(r.clientId)}`, side: money(r.prixTotal), page: 'appointments' as AppPage })),
+    ...lowStock.map(p => ({ id: p.id, label: `${L('مخزون منخفض', 'Stock bas')}: ${p.nom}`, side: `${p.quantiteStock} ${p.unite}`, page: 'inventory' as AppPage })),
+  ];
+  const quick = [
+    { page: 'quickSale' as AppPage, label: t('nav_quick_sale'), icon: Zap },
+    { page: 'appointments' as AppPage, label: t('nav_appointments'), icon: CalendarPlus },
+    { page: 'clients' as AppPage, label: t('nav_clients'), icon: UserPlus },
+    ...(isAdmin ? [{ page: 'reports' as AppPage, label: t('nav_reports'), icon: BarChart3 }, { page: 'settings' as AppPage, label: t('nav_settings'), icon: Settings }] : []),
+  ];
+  const cards = [
+    { label: t('kpi_revenue_today'), value: money(data.todayRevenue), sub: new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long' }) },
+    { label: t('kpi_rdv_today'), value: todayList.length, sub: `${open.length} ${L('في الانتظار', 'à traiter')}` },
+    { label: L('مصاريف اليوم', 'Dépenses du jour'), value: money(data.todayOut), sub: `${L('الصافي', 'Net')}: ${money(data.todayRevenue - data.todayOut)}` },
+  ];
 
   return (
-    <div className="animate-fade-in" style={{ height: '100%', overflowY: 'auto', padding: '28px 32px' }}>
-      {/* Header */}
-      <div className="flex items-center justify-between" style={{ marginBottom: 28 }}>
-        <div>
+    <div style={{ height: '100%', overflowY: 'auto', padding: '22px 26px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="flex items-center justify-between">
           <h1 className="page-title">{t('dashboard_title')}</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 4 }}>
-            {new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          </p>
+          <button className="btn-gold" onClick={() => setCurrentPage('quickSale')}>{t('nav_quick_sale')}</button>
         </div>
-        <div className="flex items-center gap-3">
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 10, padding: '8px 16px', fontSize: 13, color: 'var(--text-nav)' }}>
-            <span style={{ color: 'var(--accent)', fontWeight: 700 }}>✂ {settings.nom}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 24 }}>
-        <StatCard
-          title={t('kpi_rdv_today')}
-          value={stats.todayRdv}
-          sub={`${stats.todayTermines} ${t('kpi_rdv_today_sub')}`}
-          icon={<CalendarCheck size={20} />}
-          color="#3b82f6"
-          onClick={() => setCurrentPage('appointments')}
-        />
-        <StatCard
-          title={t('kpi_revenue_today')}
-          value={formatMoney(stats.todayRevenu, settings.devise)}
-          sub={`${t('kpi_revenue_today_sub')}: ${formatMoney(stats.totalRevenu, settings.devise)}`}
-          icon={<DollarSign size={20} />}
-          color="#22c55e"
-          onClick={() => setCurrentPage('caisse')}
-        />
-        <StatCard
-          title={t('kpi_active_clients')}
-          value={clients.length}
-          sub={t('kpi_active_clients_sub')}
-          icon={<Users size={20} />}
-          color="var(--accent)"
-          onClick={() => setCurrentPage('clients')}
-        />
-        <StatCard
-          title={t('kpi_barbers')}
-          value={coiffeurs.filter(c => c.actif).length}
-          sub={`${services.filter(s => s.actif).length} ${t('kpi_barbers_sub')}`}
-          icon={<Scissors size={20} />}
-          color="#8b5cf6"
-          onClick={() => setCurrentPage('barbers')}
-        />
-      </div>
-
-      {/* Status row */}
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 24 }}>
-        <MiniStatCard label={t('status_pending')} value={stats.todayAttente} color="#f97316" icon={<AlertCircle size={16} />} />
-        <MiniStatCard label={t('status_in_progress')} value={stats.todayEnCours} color="var(--accent)" icon={<Clock size={16} />} />
-        <MiniStatCard label={t('status_done')} value={stats.todayTermines} color="#22c55e" icon={<CheckCircle size={16} />} />
-      </div>
-
-      {/* Charts Row */}
-      <div className="grid" style={{ gridTemplateColumns: '2fr 1fr', gap: 20, marginBottom: 24 }}>
-        {/* Revenue Chart */}
-        <div className="dark-card" style={{ borderRadius: 16, padding: 24 }}>
-          <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
-            <div>
-              <div className="section-title">{t('weekly_revenue')}</div>
-              <div className="text-muted" style={{ marginTop: 2 }}>{t('last_7_days')}</div>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+          {cards.map(c => (
+            <div key={c.label} className="panel">
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{c.label}</div>
+              <div style={{ fontSize: 26, fontWeight: 800 }}>{c.value}</div>
+              <div style={{ fontSize: 12, color: 'var(--accent)' }}>{c.sub}</div>
             </div>
-            <TrendingUp size={20} style={{ color: 'var(--accent)' }} />
-          </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <AreaChart data={weeklyData}>
-              <defs>
-                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#d4a843" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#d4a843" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
-              <XAxis dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 8, color: 'var(--text-primary)' }}
-                formatter={(val: any) => [formatMoney(val, settings.devise), t('weekly_revenue')]}
-              />
-              <Area type="monotone" dataKey="revenue" stroke="#d4a843" strokeWidth={2} fill="url(#colorRevenue)" />
+          ))}
+        </div>
+        <div className="panel">
+          <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}>{L('المداخيل خلال 12 شهرا', 'Revenus sur 12 mois')}</div>
+          <ResponsiveContainer width="100%" height={170}>
+            <AreaChart data={data.months} margin={{ left: 12, right: 12, top: 8 }}>
+              <XAxis dataKey="name" reversed={ar} axisLine={false} tickLine={false} />
+              <Tooltip formatter={v => money(Number(v))} contentStyle={{ background: 'var(--bg-solid)', border: '1px solid var(--border-color)', borderRadius: 10 }} />
+              <Area dataKey="total" name={t('kpi_revenue_today')} stroke="var(--accent)" strokeWidth={2} fill="transparent" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
-
-        {/* Services Pie */}
-        <div className="dark-card" style={{ borderRadius: 16, padding: 24 }}>
-          <div className="section-title" style={{ marginBottom: 4 }}>{t('popular_services')}</div>
-          <div className="text-muted" style={{ marginBottom: 16 }}>{t('rdv_distribution')}</div>
-          {servicesDist.length > 0 ? (
-            <>
-              <ResponsiveContainer width="100%" height={130}>
-                <PieChart>
-                  <Pie data={servicesDist} cx="50%" cy="50%" innerRadius={35} outerRadius={60} dataKey="value" paddingAngle={3}>
-                    {servicesDist.map((entry, i) => (
-                      <Cell key={i} fill={entry.couleur} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 8, color: 'var(--text-primary)', fontSize: 12 }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div style={{ marginTop: 8 }}>
-                {servicesDist.map((s, i) => (
-                  <div key={i} className="flex items-center gap-2" style={{ marginBottom: 6 }}>
-                    <div style={{ width: 10, height: 10, borderRadius: 3, background: s.couleur, flexShrink: 0 }} />
-                    <span style={{ fontSize: 11, color: 'var(--text-nav)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</span>
-                    <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>{s.value}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 140, color: 'var(--text-muted)', fontSize: 13 }}>
-              {t('no_data')}
+        <div className="panel">
+          <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{L('للإنجاز', 'À faire')} ({actions.length})</div>
+          {actions.slice(0, 6).map(a => (
+            <div key={a.id} className="line" style={{ cursor: 'pointer' }} onClick={() => setCurrentPage(a.page)}>
+              <span className="flex items-center gap-2"><Circle size={13} />{a.label}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{a.side}</span>
             </div>
-          )}
+          ))}
+          {actions.length === 0 && <div className="line" style={{ color: 'var(--text-muted)' }}>{L('لا توجد مهام الآن', 'Rien à faire pour le moment')}</div>}
         </div>
-      </div>
-
-      {/* Bottom Row */}
-      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-        {/* Today's Appointments */}
-        <div className="dark-card" style={{ borderRadius: 16, padding: 24 }}>
-          <div className="flex items-center justify-between" style={{ marginBottom: 16 }}>
-            <div className="section-title">{t('today_appointments')}</div>
-            <button onClick={() => setCurrentPage('appointments')} style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-              {t('view_all')} <ArrowUpRight size={13} />
-            </button>
-          </div>
-          <div style={{ maxHeight: 240, overflowY: 'auto' }}>
-            {todayRdvList.length === 0 ? (
-              <div style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: 20 }}>{t('no_appointments_today')}</div>
-            ) : (
-              todayRdvList.map(rdv => {
-                const client = clients.find(c => c.id === rdv.clientId);
-                const coiffeur = coiffeurs.find(c => c.id === rdv.coiffeurId);
-                return (
-                  <div key={rdv.id} className="flex items-center gap-12" style={{ padding: '10px 0', borderBottom: '1px solid var(--border-color)' }}>
-                    <div style={{ width: 52, fontSize: 13, color: 'var(--accent)', fontWeight: 700, flexShrink: 0 }}>{rdv.heureDebut}</div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {rdv.clientId === 'passager' ? t('walk_in_client') : client ? `${client.prenom} ${client.nom}` : t('unknown_client')}
-                      </div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{coiffeur ? `${coiffeur.prenom} ${coiffeur.nom}` : ''}</div>
-                    </div>
-                    <div>
-                      <span
-                        className="status-badge"
-                        style={{
-                          background: `${statutColors[rdv.statut]}22`,
-                          color: statutColors[rdv.statut],
-                          border: `1px solid ${statutColors[rdv.statut]}44`,
-                          fontSize: 10,
-                        }}
-                      >
-                        {statutLabels[rdv.statut]}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 700, flexShrink: 0 }}>{formatMoney(rdv.prixTotal, settings.devise)}</div>
-                  </div>
-                );
-              })
-            )}
-          </div>
+        <div className="panel flex gap-2" style={{ flexWrap: 'wrap', padding: 8 }}>
+          {quick.map(q => (
+            <button key={q.page} className="chip" onClick={() => setCurrentPage(q.page)}><q.icon size={14} />{q.label}</button>
+          ))}
         </div>
-
-        {/* Top Clients */}
-        <div className="dark-card" style={{ borderRadius: 16, padding: 24 }}>
-          <div className="flex items-center justify-between" style={{ marginBottom: 16 }}>
-            <div className="section-title">{t('best_clients')}</div>
-            <button onClick={() => setCurrentPage('clients')} style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-              {t('view_all')} <ArrowUpRight size={13} />
-            </button>
-          </div>
-          <div>
-            {topClients.map((client, i) => (
-              <div key={client.id} className="flex items-center gap-3" style={{ padding: '10px 0', borderBottom: '1px solid var(--border-color)' }}>
-                <div style={{
-                  width: 32, height: 32, borderRadius: 10, flexShrink: 0,
-                  background: i === 0 ? 'linear-gradient(135deg, var(--accent), var(--accent-hover))' : 'var(--bg-input)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 13, fontWeight: 800, color: i === 0 ? 'var(--accent-contrast)' : 'var(--text-nav)',
-                  border: i === 0 ? 'none' : '1px solid var(--border-color)',
-                }}>
-                  {i === 0 ? <Star size={14} /> : i + 1}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600 }}>{client.prenom} {client.nom}</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{client.totalVisites} {t('visits_count')}</div>
-                </div>
-                <div style={{ textAlign: 'end' }}>
-                  <div style={{ fontSize: 14, color: 'var(--accent)', fontWeight: 800 }}>{formatMoney(client.totalDepense, settings.devise)}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{client.fidelitePoints} {t('pts_label')}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StatCard({ title, value, sub, icon, color, onClick }: any) {
-  return (
-    <div className="stat-card" style={{ cursor: 'pointer' }} onClick={onClick}>
-      <div className="flex items-start justify-between">
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 10, letterSpacing: 0.3 }}>{title}</div>
-          <div style={{ fontSize: 26, fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1 }}>{value}</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>{sub}</div>
-        </div>
-        <div style={{
-          width: 44, height: 44, borderRadius: 12,
-          background: `${color}20`,
-          border: `1px solid ${color}40`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color,
-        }}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MiniStatCard({ label, value, color, icon }: any) {
-  return (
-    <div style={{
-      background: `${color}0d`, border: `1px solid ${color}30`,
-      borderRadius: 12, padding: '14px 18px',
-      display: 'flex', alignItems: 'center', gap: 12,
-    }}>
-      <div style={{ color, opacity: 0.8 }}>{icon}</div>
-      <div>
-        <div style={{ fontSize: 22, fontWeight: 900, color }}>{value}</div>
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>{label}</div>
+        <details className="panel">
+          <summary>{t('nav_barbers')}<span>{coiffeurs.filter(c => c.actif).length}</span></summary>
+          {coiffeurs.filter(c => c.actif).map(c => (
+            <div key={c.id} className="line">
+              <span>{c.prenom} {c.nom}</span>
+              <span>{todayList.filter(r => r.coiffeurId === c.id).length} {L('خدمة اليوم', "aujourd'hui")}</span>
+            </div>
+          ))}
+        </details>
+        <details className="panel">
+          <summary>{t('nav_clients')}<span>{clients.length}</span></summary>
+          {[...clients].sort((a, b) => b.totalDepense - a.totalDepense).slice(0, 5).map(c => (
+            <div key={c.id} className="line"><span>{c.prenom} {c.nom}</span><span>{money(c.totalDepense)}</span></div>
+          ))}
+        </details>
       </div>
     </div>
   );

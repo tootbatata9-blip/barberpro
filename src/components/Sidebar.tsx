@@ -23,8 +23,6 @@ interface SidebarProps {
   rdvAttente: number;
   currentUser: AppUser;
   logout: () => void;
-  // Mobile drawer control — ignored on desktop, where the sidebar is
-  // always visible in its usual place.
   isOpen?: boolean;
   onClose?: () => void;
 }
@@ -48,14 +46,13 @@ export default function Sidebar({ currentPage, setCurrentPage, settings, rdvToda
   const CAISSE_ALLOWED: AppPage[] = ['dashboard', 'quickSale', 'appointments', 'clients', 'caisse'];
   const navItems = currentUser.role === 'admin' ? allNavItems : allNavItems.filter(i => CAISSE_ALLOWED.includes(i.id));
 
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-  const dateStr = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const groups: { label: string; ids: AppPage[] }[] = [
+    { label: lang === 'ar' ? 'العمل' : 'Travail', ids: ['dashboard', 'quickSale', 'appointments', 'clients'] },
+    { label: lang === 'ar' ? 'المال' : 'Argent', ids: ['caisse', 'reports', 'inventory'] },
+    { label: lang === 'ar' ? 'الإدارة' : 'Gestion', ids: ['services', 'barbers', 'settings'] },
+  ].filter(g => navItems.some(i => g.ids.includes(i.id as AppPage))) as { label: string; ids: AppPage[] }[];
 
-  // On phones the sidebar becomes a slide-over drawer (hidden by default,
-  // shown as a fixed overlay when opened from the mobile top bar); on
-  // desktop (md and up) it's always visible in its normal place, exactly
-  // as before — the md: classes below override the mobile-only ones.
+
   const mobileDisplay = isOpen ? 'flex fixed inset-y-0 start-0 z-50' : 'hidden';
 
   return (
@@ -73,13 +70,12 @@ export default function Sidebar({ currentPage, setCurrentPage, settings, rdvToda
           width: 240,
           minWidth: 240,
           height: '100vh',
-          background: 'var(--bg-card)',
+          background: 'rgba(0,0,0,0.14)',
           borderInlineEnd: '1px solid var(--border-color)',
           padding: '0',
           overflow: 'hidden',
         }}
       >
-      {/* Header */}
       <div style={{ padding: '24px 20px 20px', borderBottom: '1px solid var(--border-color)' }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -118,44 +114,11 @@ export default function Sidebar({ currentPage, setCurrentPage, settings, rdvToda
         </div>
       </div>
 
-      {/* Date/Time */}
-      <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color)' }}>
-        <div style={{ background: 'var(--bg-card)', borderRadius: 10, padding: '12px 14px', border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--accent)', lineHeight: 1 }} id="sidebar-time">
-            {timeStr}
-          </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, textTransform: 'capitalize' }}>
-            {dateStr}
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Stats */}
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-color)' }}>
-        <div className="flex gap-2">
-          <div style={{ flex: 1, background: 'var(--bg-card)', borderRadius: 8, padding: '10px 12px', border: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--accent)' }}>{rdvToday}</div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>{t('rdv_today')}</div>
-          </div>
-          <div style={{ flex: 1, background: 'var(--bg-card)', borderRadius: 8, padding: '10px 12px', border: '1px solid var(--border-color)', position: 'relative' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: rdvAttente > 0 ? '#f97316' : 'var(--text-muted)' }}>{rdvAttente}</div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>{t('rdv_pending')}</div>
-            {rdvAttente > 0 && (
-              <div style={{
-                position: 'absolute', top: 6, insetInlineEnd: 6, width: 7, height: 7,
-                background: '#f97316', borderRadius: '50%', animation: 'pulse 2s infinite',
-              }} />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation */}
       <nav style={{ padding: '12px 10px', flex: 1, overflowY: 'auto' }}>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 700, letterSpacing: 1.5, padding: '0 10px', marginBottom: 8 }}>
-          {t('nav_section')}
-        </div>
-        {navItems.map((item) => {
+        {groups.map(group => (
+          <div key={group.label} style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700, padding: '0 12px', marginBottom: 4 }}>{group.label}</div>
+            {navItems.filter(i => group.ids.includes(i.id)).map((item) => {
           const Icon = item.icon;
           const isActive = currentPage === item.id;
           return (
@@ -172,15 +135,16 @@ export default function Sidebar({ currentPage, setCurrentPage, settings, rdvToda
             >
               <Icon size={17} style={{ flexShrink: 0 }} />
               <span>{item.label}</span>
-              {isActive && (
-                <div style={{ marginInlineStart: 'auto', width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)' }} />
+              {item.id === 'appointments' && rdvToday > 0 && (
+                <span style={{ marginInlineStart: 'auto', fontSize: 11, padding: '1px 8px', borderRadius: 20, background: rdvAttente > 0 ? '#f9731655' : 'var(--bg-input)' }}>{rdvToday}</span>
               )}
             </button>
           );
-        })}
+            })}
+          </div>
+        ))}
       </nav>
 
-      {/* Footer */}
       <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border-color)' }}>
         <div className="flex items-center justify-between" style={{ marginBottom: 10 }}>
           <div className="flex items-center gap-2" style={{ minWidth: 0 }}>

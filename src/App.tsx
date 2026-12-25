@@ -156,6 +156,8 @@ export default function App() {
               paiements={store.paiements}
               settings={store.settings}
               setCurrentPage={store.setCurrentPage}
+              produits={store.produits}
+              isAdmin={store.currentUser.role === 'admin'}
             />
           )}
           {store.currentPage === 'quickSale' && (
